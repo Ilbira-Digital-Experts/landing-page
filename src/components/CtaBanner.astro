@@ -1,23 +1,26 @@
 ---
+import BookingLink from './BookingLink.astro';
 import { useUI, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
   heading?: string;
   sub?: string;
+  /** Identifica el banner al medir clics de reserva (data-cta-location). */
+  location?: string;
 }
 
-const { lang, heading, sub } = Astro.props;
+const { lang, heading, sub, location = 'cta-banner' } = Astro.props;
 const t = useUI(lang);
 
 const defaults = {
   es: {
-    heading: '¿Empezamos por saber dónde estás?',
-    sub: 'La Auditoría AgentOps es el punto de entrada: un diagnóstico corto, sin compromiso, con hallazgos concretos.',
+    heading: '¿Tienes un proceso concreto en mente?',
+    sub: 'En 30 minutos con Fabián identificamos el proceso, la decisión que bloquea al equipo y quién la toma. Sales con una conclusión sobre el encaje.',
   },
   en: {
-    heading: "Let's start by seeing where you stand.",
-    sub: 'The AgentOps Audit is the entry point: a short, no-obligation diagnostic with concrete findings.',
+    heading: 'Have a specific process in mind?',
+    sub: "In 30 minutes with Fabián we pin down the process, the decision that's blocking your team, and who owns it. You leave with a clear answer on fit.",
   },
 }[lang];
 ---
@@ -30,8 +33,7 @@ const defaults = {
     <p class="text-text-secondary text-lg mb-8">
       {sub ?? defaults.sub}
     </p>
-    <button data-cta="main" class="btn-primary px-8 py-3.5 text-base">
-      {t.cta}
-    </button>
+    <BookingLink lang={lang} location={location} class="px-8 py-3.5 text-base" />
+    <p class="mt-4 text-sm text-text-secondary">{t.ctaNote}</p>
   </div>
 </section>

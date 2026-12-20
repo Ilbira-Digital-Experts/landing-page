@@ -1,0 +1,80 @@
+---
+import { type Lang } from '../i18n/ui';
+
+// Ficha de una decisión de un agente, con el aspecto del registro de Ilbira
+// Core. Ilustra qué debería poder reconstruirse de cada decisión: datos, regla
+// y versión, resultado, responsable y coste. Los valores son de demostración
+// (los mismos de la demo de /el-motor) y siempre se etiquetan como tal.
+interface Props {
+  lang: Lang;
+  class?: string;
+}
+
+const { lang, class: className = '' } = Astro.props;
+
+const content = {
+  es: {
+    label: 'Registro de una decisión',
+    tag: 'Ejemplo ilustrativo',
+    id: 'F-2849',
+    subject: 'Factura de proveedor',
+    amount: '18.400\u00a0€',
+    rows: [
+      { k: 'Datos usados', v: 'Factura recibida y pedido de compra' },
+      { k: 'Regla', v: 'Umbral de aprobación automática, versión 3' },
+      { k: 'Decisión', v: 'Escalada a revisión humana', warn: true },
+      { k: 'Motivo', v: 'Importe fuera del umbral acordado' },
+      { k: 'Responsable', v: 'Responsable de compras' },
+      { k: 'Coste', v: '0,021\u00a0€ de agente + tiempo de revisión' },
+    ],
+    footnote: 'Datos de demostración de Ilbira Core. No proceden de un cliente.',
+  },
+  en: {
+    label: 'Decision record',
+    tag: 'Illustrative example',
+    id: 'F-2849',
+    subject: 'Supplier invoice',
+    amount: '€18,400',
+    rows: [
+      { k: 'Data used', v: 'Incoming invoice and purchase order' },
+      { k: 'Rule', v: 'Auto-approval threshold, version 3' },
+      { k: 'Decision', v: 'Escalated to human review', warn: true },
+      { k: 'Reason', v: 'Amount outside the agreed threshold' },
+      { k: 'Owner', v: 'Head of purchasing' },
+      { k: 'Cost', v: '€0.021 agent cost + review time' },
+    ],
+    footnote: 'Ilbira Core demo data. Not from a client.',
+  },
+}[lang];
+---
+
+<figure class={`rounded-2xl border border-border bg-white shadow-xl shadow-black/5 overflow-hidden ${className}`}>
+  <div class="flex items-center justify-between gap-3 px-5 py-3 border-b border-border bg-bg-secondary">
+    <p class="field-label">{content.label}</p>
+    <span class="tag tag-sample">{content.tag}</span>
+  </div>
+
+  <div class="flex items-end justify-between gap-4 px-5 pt-5 pb-4">
+    <div>
+      <p class="font-mono text-xs text-text-secondary mb-0.5">{content.id}</p>
+      <p class="text-base font-semibold text-text-primary leading-snug">{content.subject}</p>
+    </div>
+    <p class="text-2xl font-semibold text-text-primary tabular-nums whitespace-nowrap">{content.amount}</p>
+  </div>
+
+  <dl class="px-5 pb-2">
+    {content.rows.map((row) => (
+      <div class="grid grid-cols-[6.5rem_1fr] gap-3 py-2.5 border-t border-border">
+        <dt class="field-label pt-0.5">{row.k}</dt>
+        <dd class={`text-sm leading-snug text-text-primary ${row.warn ? 'font-medium flex items-baseline gap-2' : ''}`}>
+          {row.warn && <span class="shrink-0 w-1.5 h-1.5 rounded-full bg-warning -translate-y-0.5" aria-hidden="true"></span>}
+          <span>{row.v}</span>
+        </dd>
+      </div>
+    ))}
+  </dl>
+
+  <figcaption class="px-5 py-3 border-t border-border bg-bg-secondary text-xs text-text-secondary leading-relaxed">
+    {content.footnote}
+  </figcaption>
+</figure>

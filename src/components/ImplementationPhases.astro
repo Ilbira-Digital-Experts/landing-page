@@ -1,4 +1,5 @@
 ---
+import BookingLink from './BookingLink.astro';
 import { type Lang } from '../i18n/ui';
 
 interface Props {
@@ -22,7 +23,7 @@ const content = {
       {
         weeks: 'Fase 2',
         title: 'Ejecución en paralelo',
-        body: 'El agente ejecuta en paralelo con tu proceso actual. Aprende mientras tú comparas resultados. Ninguna decisión del agente tiene efecto real hasta que tú lo valides.',
+        body: 'El agente se ejecuta en paralelo con tu proceso actual. Aprende mientras tú comparas resultados. Ninguna decisión del agente tiene efecto real hasta que tú la valides.',
         items: ['Cero efecto en producción', 'Comparativa diaria de resultados', 'Ajuste iterativo del criterio del agente'],
       },
       {
@@ -34,7 +35,7 @@ const content = {
     ],
     conditionTitle: 'Condición de entrada — te lo decimos antes de empezar',
     conditionBody: 'Necesitamos un interlocutor técnico en tu equipo (CTO, IT Manager o similar) y datos estructurados del proceso a implementar. Si estas condiciones no se cumplen, te lo decimos antes de empezar y no perdemos el tiempo ninguno de los dos.',
-    ctaHint: 'Empezamos siempre por la Auditoría AgentOps.',
+    ctaHint: 'La implementación llega después del diagnóstico y tiene presupuesto independiente.',
   },
   en: {
     label: 'How we work',
@@ -51,7 +52,7 @@ const content = {
         weeks: 'Phase 2',
         title: 'Parallel execution',
         body: "The agent runs in parallel with your current process. It learns while you compare results. No agent decision has real effect until you validate it.",
-        items: ['Zero production impact', 'Daily results comparison', 'Iterative tuning of the agent’s judgment'],
+        items: ['Zero production impact', 'Daily results comparison', "Iterative tuning of the agent's judgment"],
       },
       {
         weeks: 'Phase 3',
@@ -61,13 +62,13 @@ const content = {
       },
     ],
     conditionTitle: "Entry condition — we tell you upfront",
-    conditionBody: "We need a technical counterpart on your team (CTO, IT Manager or similar) and structured data about the process to implement. If these conditions aren't met, we tell you before starting so neither of us wastes time.",
-    ctaHint: 'We always start with the AgentOps Audit.',
+    conditionBody: "We need a technical counterpart on your team (CTO, IT Manager, or similar) and structured data about the process to implement. If these conditions aren't met, we tell you before starting so neither of us wastes time.",
+    ctaHint: 'Implementation comes after the diagnostic and is quoted separately.',
   },
 }[lang];
 ---
 
-<section class="py-24 lg:py-32" id="implementacion" aria-labelledby="implementacion-heading">
+<section class="pt-10 pb-24 lg:pt-12 lg:pb-32 border-t border-border" id="implementacion" aria-labelledby="implementacion-heading">
   <div class="section-container">
     <div class="text-center max-w-2xl mx-auto mb-16">
       <p class="section-label">{content.label}</p>
@@ -119,13 +120,8 @@ const content = {
 
     <!-- CTA -->
     <div class="text-center">
-      <button
-        class="btn-primary px-8 py-3.5 text-base"
-        data-cta="main"
-      >
-        {lang === 'en' ? 'Book a free first call' : 'Reservar una primera llamada gratuita'}
-      </button>
-      <p class="text-xs text-text-muted mt-3">{content.ctaHint}</p>
+      <BookingLink lang={lang} location="implementation" class="px-8 py-3.5 text-base" />
+      <p class="text-sm text-text-secondary mt-3">{content.ctaHint}</p>
     </div>
   </div>
 </section>

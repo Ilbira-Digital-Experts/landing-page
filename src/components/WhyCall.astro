@@ -1,0 +1,92 @@
+---
+import { type Lang } from '../i18n/ui';
+import { experienceRange } from '../lib/team';
+
+// Lo más concreto de Método y de la carta de presentación, subido a la
+// portada: el coste de equivocarse, el control de los datos y la experiencia
+// del grupo son los tres motivos que justifican la llamada.
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { people, min, max } = experienceRange();
+
+const icons = [
+  `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M11 6.5v5M11 14.5v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+  `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="10" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 10V7a3.5 3.5 0 017 0v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/><circle cx="15.5" cy="9.5" r="2.25" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 18c.6-2.8 2.7-4.5 5.5-4.5s4.9 1.7 5.5 4.5M14.5 14.2c2.4-.3 4.3 1 5 3.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+];
+
+const peopleWord = {
+  es: ['', 'Un', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis'],
+  en: ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'],
+}[lang][people] ?? String(people);
+
+const content = {
+  es: {
+    label: 'Por qué merece 30 minutos',
+    heading: 'Lo que está en juego cuando un agente decide solo.',
+    teamLink: 'Conocer al equipo',
+    items: [
+      {
+        title: 'Equivocarse también cuesta.',
+        body: 'Un agente tiene coste de desarrollo, coste de operación y coste de error cuando decide mal. Si el valor no supera con claridad ese coste total, te recomendamos no construirlo, por mucho que técnicamente se pueda.',
+      },
+      {
+        title: 'El control de los datos se queda contigo.',
+        body: 'Los procesos, las excepciones y las decisiones acumuladas viven en tu infraestructura, no en la nuestra. Todo lo que construimos es tuyo, sin cajas negras y sin reventa de tokens.',
+      },
+      {
+        title: 'Un grupo que lleva años construyendo software.',
+        body: `${peopleWord} profesionales con entre ${min} y ${max} años en la industria del software. Fabián se ocupa de la gobernanza y la seguridad de tu IA y de la relación contigo; el resto se incorpora según lo que pida el proceso.`,
+      },
+    ],
+  },
+  en: {
+    label: "Why it's worth 30 minutes",
+    heading: "What's at stake when an agent decides on its own.",
+    teamLink: 'Meet the team',
+    items: [
+      {
+        title: 'Getting it wrong has a cost too.',
+        body: "An agent has a development cost, an operating cost, and an error cost when it decides wrong. If the value doesn't clearly outweigh that total cost, we'll recommend not building it, however technically feasible it is.",
+      },
+      {
+        title: 'Control of the data stays with you.',
+        body: 'Your processes, exceptions, and accumulated decisions live in your infrastructure, not ours. Everything we build is yours: no black boxes and no token reselling.',
+      },
+      {
+        title: 'A group that has been building software for years.',
+        body: `${peopleWord} professionals with between ${min} and ${max} years in the software industry. Fabián is responsible for the governance and security of your AI and for the relationship with you; the others join depending on what the process needs.`,
+      },
+    ],
+  },
+}[lang];
+---
+
+<section class="py-20 lg:py-28 bg-white" id="por-que" aria-labelledby="por-que-heading">
+  <div class="section-container">
+    <div class="max-w-2xl mb-12">
+      <p class="section-label">[ {content.label} ]</p>
+      <h2 id="por-que-heading" class="text-3xl md:text-4xl font-bold tracking-tight text-text-primary">
+        {content.heading}
+      </h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-5">
+      {content.items.map((item, i) => (
+        <article class="card p-7 flex flex-col gap-4">
+          <div class="w-11 h-11 rounded-xl bg-accent-dim text-accent flex items-center justify-center flex-shrink-0" set:html={icons[i]} />
+          <h3 class="text-lg font-semibold text-text-primary leading-snug">{item.title}</h3>
+          <p class="text-sm text-text-secondary leading-relaxed flex-1">{item.body}</p>
+          {i === 2 && (
+            <a href={`/${lang}/equipo`} class="link-arrow self-start">
+              {content.teamLink}
+            </a>
+          )}
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

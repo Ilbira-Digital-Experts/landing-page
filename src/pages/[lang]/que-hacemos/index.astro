@@ -1,11 +1,12 @@
 ---
 import { langStaticPaths } from '../../../i18n/paths';
-import { useUI, type Lang } from '../../../i18n/ui';
+import { ANCHORS, auditHref, useUI, type Lang } from '../../../i18n/ui';
 import Layout from '../../../layouts/Layout.astro';
 import Navbar from '../../../components/Navbar.astro';
 import Footer from '../../../components/Footer.astro';
 import SlideInForm from '../../../components/SlideInForm.astro';
-import CtaBanner from '../../../components/CtaBanner.astro';
+import ProblemShortcuts from '../../../components/ProblemShortcuts.astro';
+import BookingLink from '../../../components/BookingLink.astro';
 import '../../../styles/global.css';
 
 export function getStaticPaths() {
@@ -15,85 +16,193 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Lang;
 const t = useUI(lang);
 
+// Ficha del taller. Asistentes, duración y material son datos que tiene que
+// aportar Ilbira: mientras estén vacíos no se muestran y aparece `pendingNote`.
+// Al rellenarlos (en ambos idiomas) salen como filas de la ficha.
+interface Workshop {
+  formats: string;
+  attendees?: string;
+  duration?: string;
+  materials?: string;
+}
+
 const content = {
   es: {
     title: 'Qué hacemos — Ilbira',
-    description: 'Auditoría AgentOps, implementación de agentes y AgentOps gestionado: tres formas de trabajar con Ilbira según dónde estés.',
+    description: 'Revisión de procesos con agentes de IA en tres fases —diagnóstico, implementación y operación— y formación para tu equipo.',
     heading: 'Qué hacemos',
-    sub: 'Tres servicios pensados para las tres fases de adoptar agentes de IA con criterio: evaluar, construir y operar.',
+    sub: 'Tres fases, siempre en este orden: evaluar, construir y operar. Empiezas por la primera y decides en cada paso si sigues.',
+    more: 'Ver el detalle',
     services: [
       {
         num: '01',
+        tag: 'Punto de entrada',
         title: t.subnav.auditoria,
-        body: 'Diagnóstico corto: qué agentes tienen sentido, cuáles no, y por qué. El punto de entrada a todo lo demás.',
-        href: `/${lang}/que-hacemos/auditoria-agentops`,
+        body: 'Llamada de encaje gratuita y diagnóstico de un proceso con presupuesto cerrado: qué datos usa el agente, qué requiere aprobación y cuánto cuesta cada operación.',
+        href: auditHref(lang),
       },
       {
         num: '02',
+        tag: 'Opción posterior',
         title: t.subnav.implementacion,
-        body: 'El servicio principal: arquitecturamos, implementamos y auditamos el resultado con datos reales, de producción a producción.',
+        body: 'Si el diagnóstico lo recomienda y tú quieres: ejecución en paralelo a tu proceso actual, con presupuesto independiente y entrega documentada.',
         href: `/${lang}/que-hacemos/implementacion-de-agentes`,
       },
       {
         num: '03',
+        tag: 'Tras una implementación',
         title: t.subnav.gestionado,
-        body: 'Una vez en producción, operamos, monitorizamos y mejoramos tus agentes de forma continua.',
+        body: 'Operación de agentes ya en producción. Antes de empezar acotamos por escrito equipo, horario, incidencias y dedicación.',
         href: `/${lang}/que-hacemos/agentops-gestionado`,
       },
     ],
+    training: {
+      label: 'Formación',
+      heading: 'Formación para el equipo que va a trabajar con el agente',
+      body: [
+        'Muchos problemas se resuelven con formación, no solo con más tecnología.',
+        'Formamos sobre lo que construimos: qué puede decidir un agente, con qué datos y cuándo tiene que aprobar una persona.',
+      ],
+      cardTitle: 'Ficha del taller',
+      labels: { formats: 'Formatos', attendees: 'Asistentes', duration: 'Duración', materials: 'Material que se llevan' },
+      workshop: {
+        formats: 'Sesión ejecutiva o programa modular',
+      } as Workshop,
+      pendingNote: 'Asistentes, duración y material se concretan en la llamada, según el proceso y el equipo.',
+    },
   },
   en: {
     title: 'What we do — Ilbira',
-    description: 'AgentOps Audit, agent implementation, and managed AgentOps: three ways to work with Ilbira depending on where you are.',
+    description: 'AI agent process reviews in three phases (diagnostic, implementation, and operation), plus training for your team.',
     heading: 'What we do',
-    sub: 'Three services designed for the three phases of adopting AI agents with judgment: evaluate, build, and operate.',
+    sub: 'Three phases, always in this order: evaluate, build, and operate. You start with the first one and decide at every step whether to continue.',
+    more: 'See the details',
     services: [
       {
         num: '01',
+        tag: 'Entry point',
         title: t.subnav.auditoria,
-        body: "Short diagnostic: which agents make sense, which don't, and why. The entry point to everything else.",
-        href: `/${lang}/que-hacemos/auditoria-agentops`,
+        body: 'A free fit call and a fixed-price diagnostic of one process: what data the agent uses, what requires approval, and what each operation costs.',
+        href: auditHref(lang),
       },
       {
         num: '02',
+        tag: 'A later option',
         title: t.subnav.implementacion,
-        body: 'The core service: we architect, implement, and audit the outcome with real production data.',
+        body: 'If the diagnostic recommends it and you want it: execution in parallel with your current process, with a separate quote and a documented handoff.',
         href: `/${lang}/que-hacemos/implementacion-de-agentes`,
       },
       {
         num: '03',
+        tag: 'After an implementation',
         title: t.subnav.gestionado,
-        body: 'Once in production, we operate, monitor, and continuously improve your agents.',
+        body: 'Operation of agents already in production. Before starting we set team, hours, incidents, and time commitment in writing.',
         href: `/${lang}/que-hacemos/agentops-gestionado`,
       },
     ],
+    training: {
+      label: 'Training',
+      heading: 'Training for the team that will work with the agent',
+      body: [
+        'Many problems are solved with training, not just more technology.',
+        'We train on what we build: what an agent can decide, with which data, and when a person has to approve.',
+      ],
+      cardTitle: 'Workshop fact sheet',
+      labels: { formats: 'Formats', attendees: 'Attendees', duration: 'Duration', materials: 'Materials you keep' },
+      workshop: {
+        formats: 'Executive session or modular program',
+      } as Workshop,
+      pendingNote: 'Attendees, duration, and materials are agreed on the call, depending on the process and the team.',
+    },
   },
 }[lang];
+
+const training = content.training;
+const workshopRows = (['formats', 'attendees', 'duration', 'materials'] as const)
+  .filter((key) => training.workshop[key])
+  .map((key) => ({ label: training.labels[key], value: training.workshop[key] }));
+const workshopComplete = workshopRows.length === 4;
 ---
 
 <Layout lang={lang} title={content.title} description={content.description}>
   <SlideInForm lang={lang} />
   <Navbar lang={lang} />
   <main>
-    <section class="py-24 lg:py-32 pt-40">
+    <!-- Tres fases -->
+    <section class="pt-16 pb-20 lg:pt-24 lg:pb-28">
       <div class="section-container">
-        <div class="text-center max-w-2xl mx-auto mb-16">
-          <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-text-primary mb-4">{content.heading}</h1>
-          <p class="text-text-secondary text-lg">{content.sub}</p>
+        <div class="max-w-2xl mb-12">
+          <h1 class="page-title mb-5">
+            {content.heading}
+          </h1>
+          <p class="text-text-secondary text-lg leading-relaxed">{content.sub}</p>
         </div>
 
         <div class="grid md:grid-cols-3 gap-5">
-          {content.services.map(s => (
-            <a href={s.href} class="card p-7 flex flex-col gap-4 hover:shadow-md transition-shadow duration-200 group">
-              <span class="text-xs font-mono text-text-muted">{s.num}</span>
-              <h2 class="text-base font-semibold text-text-primary leading-snug group-hover:underline">{s.title}</h2>
+          {content.services.map((s, i) => (
+            <a href={s.href} class="card p-7 flex flex-col gap-4 hover:shadow-md hover:border-border-bright transition-all duration-200 group">
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-xs font-mono text-accent-hover">{s.num}</span>
+                <span class={`tag ${i === 0 ? 'tag-sample' : ''}`}>{s.tag}</span>
+              </div>
+              <h2 class="text-xl font-semibold text-text-primary leading-snug group-hover:underline underline-offset-4 decoration-border-bright">
+                {s.title}
+              </h2>
               <p class="text-sm text-text-secondary leading-relaxed flex-1">{s.body}</p>
+              <span class="text-sm font-medium text-text-primary inline-flex items-center gap-1.5">
+                {content.more}
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-0.5">
+                  <path d="M2.5 6h7M6 2.5L9.5 6 6 9.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
             </a>
           ))}
         </div>
       </div>
     </section>
-    <CtaBanner lang={lang} />
+
+    <!-- Accesos directos por problema -->
+    <ProblemShortcuts lang={lang} variant="services" />
+
+    <!-- Formación: destino de /que-hacemos#formacion -->
+    <section id={ANCHORS.formacion} class="py-20 lg:py-28 bg-white border-t border-border" aria-labelledby="formacion-heading">
+      <div class="section-container">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <div class="lg:col-span-7">
+            <p class="section-label">[ {training.label} ]</p>
+            <h2 id="formacion-heading" class="text-3xl md:text-4xl font-bold tracking-tight text-text-primary mb-5">
+              {training.heading}
+            </h2>
+            <div class="flex flex-col gap-3 mb-8 max-w-xl">
+              {training.body.map((p) => (
+                <p class="text-text-secondary text-lg leading-relaxed">{p}</p>
+              ))}
+            </div>
+            <BookingLink lang={lang} location="training" class="px-6 py-3 text-base" />
+            <p class="mt-4 text-sm text-text-secondary">{t.ctaNote}</p>
+          </div>
+
+          <div class="lg:col-span-5 rounded-2xl border border-border bg-white shadow-sm overflow-hidden">
+            <div class="px-5 py-3 border-b border-border bg-bg-secondary">
+              <p class="field-label">{training.cardTitle}</p>
+            </div>
+            <dl class="px-5 py-1">
+              {workshopRows.map((row) => (
+                <div class="grid grid-cols-[7.5rem_1fr] gap-3 py-3 border-t border-border first:border-t-0">
+                  <dt class="field-label pt-0.5">{row.label}</dt>
+                  <dd class="text-sm text-text-primary leading-snug">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+            {!workshopComplete && (
+              <p class="px-5 py-3 border-t border-border bg-bg-secondary text-sm text-text-secondary leading-relaxed">
+                {training.pendingNote}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
   <Footer lang={lang} />
 </Layout>

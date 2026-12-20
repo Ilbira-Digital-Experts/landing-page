@@ -1,0 +1,36 @@
+---
+import { BOOKING_URL, useUI, type Lang } from '../i18n/ui';
+
+// El único CTA principal del sitio: abre la agenda de Fabián (Google Calendar).
+// Es un enlace real, así que funciona sin JS. `data-cta="main"` y
+// `data-cta-location` permiten medir los clics de reserva por ubicación.
+interface Props {
+  lang: Lang;
+  /** Dónde está el botón: hero, navbar, invoice-sample… */
+  location: string;
+  /** Texto alternativo al CTA estándar (p. ej. la versión corta del navbar). */
+  label?: string;
+  arrow?: boolean;
+  class?: string;
+}
+
+const { lang, location, label, arrow = false, class: className = '' } = Astro.props;
+const t = useUI(lang);
+---
+
+<a
+  href={BOOKING_URL}
+  target="_blank"
+  rel="noopener noreferrer"
+  data-cta="main"
+  data-cta-location={location}
+  class={`btn-primary ${className}`}
+>
+  {label ?? t.cta}
+  {arrow && (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  )}
+  <span class="sr-only">({t.opensInNewTab})</span>
+</a>

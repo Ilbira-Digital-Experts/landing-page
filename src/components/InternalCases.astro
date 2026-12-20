@@ -1,0 +1,151 @@
+---
+import { type Lang } from '../i18n/ui';
+
+// Uso interno de Ilbira: tres procesos propios que funcionan con agentes.
+// Va separado y etiquetado frente a la muestra ficticia (InvoiceSample).
+//
+// REGLA DE EVIDENCIA: una cifra solo se publica si lleva su ficha completa
+// —periodo, volumen, definición y base de comparación—. Mientras `evidence`
+// sea null, la cifra NO se muestra. Para publicarla, rellena los cuatro campos
+// en ambos idiomas con datos respaldados por registros.
+//
+// Cifras retiradas en diciembre de 2026 hasta completar su ficha:
+//   · Presupuestos: 73 % de reducción en tiempo de preparación
+//   · Facturas: 91 % de facturas procesadas sin intervención
+//   · Despliegues: 0 intervenciones manuales «esta semana» (referencia móvil:
+//     sustituir por un intervalo fechado y el número de despliegues)
+interface Props {
+  lang: Lang;
+}
+
+interface Evidence {
+  period: string;      // p. ej. «1 sep – 30 nov 2026»
+  volume: string;      // p. ej. «1.240 facturas» o «38 despliegues»
+  definition: string;  // qué cuenta exactamente la cifra
+  baseline: string;    // con qué se compara
+}
+
+interface InternalCase {
+  process: string;
+  description: string;
+  stat: { value: string; label: string; evidence: Evidence | null };
+}
+
+const { lang } = Astro.props;
+
+const content: {
+  tag: string;
+  kicker: string;
+  heading: string;
+  sub: string;
+  evidenceNote: string;
+  evidenceLabels: Record<keyof Evidence, string>;
+  cases: InternalCase[];
+} = {
+  es: {
+    tag: 'Uso interno de Ilbira',
+    kicker: 'En casa',
+    heading: 'Lo que proponemos, lo usamos antes nosotros.',
+    sub: 'Tres procesos internos de Ilbira funcionan con agentes. No son encargos de clientes.',
+    evidenceNote: 'Publicamos una cifra solo cuando podemos acompañarla de su periodo, su volumen, su definición y su base de comparación. Hasta tener esa ficha para estos tres agentes, aquí no verás porcentajes.',
+    evidenceLabels: { period: 'Periodo', volume: 'Volumen', definition: 'Definición', baseline: 'Base de comparación' },
+    cases: [
+      {
+        process: 'Agente de presupuestos',
+        description: 'Genera y revisa propuestas comerciales comparando histórico de proyectos, márgenes y condiciones del cliente.',
+        stat: { value: '73%', label: 'reducción en tiempo de preparación', evidence: null },
+      },
+      {
+        process: 'Conciliación de facturas',
+        description: 'Valida facturas entrantes contra pedidos de compra, detecta discrepancias y escala las excepciones para revisión humana.',
+        stat: { value: '91%', label: 'de facturas procesadas sin intervención', evidence: null },
+      },
+      {
+        process: 'Deployment automatizado',
+        description: 'Orquesta el ciclo de despliegue: tests, validación de entornos, notificaciones al equipo y rollback automático si detecta anomalías.',
+        stat: { value: '0', label: 'intervenciones manuales en producción', evidence: null },
+      },
+    ],
+  },
+  en: {
+    tag: "Ilbira's internal use",
+    kicker: 'In-house',
+    heading: 'What we propose, we run ourselves first.',
+    sub: "Three of Ilbira's internal processes run on agents. They are not client engagements.",
+    evidenceNote: "We publish a figure only when we can back it with its period, volume, definition, and baseline. Until we have that record for these three agents, you won't see percentages here.",
+    evidenceLabels: { period: 'Period', volume: 'Volume', definition: 'Definition', baseline: 'Baseline' },
+    cases: [
+      {
+        process: 'Proposal agent',
+        description: 'Generates and reviews commercial proposals by comparing project history, margins, and client terms.',
+        stat: { value: '73%', label: 'reduction in preparation time', evidence: null },
+      },
+      {
+        process: 'Invoice reconciliation',
+        description: 'Validates incoming invoices against purchase orders, flags discrepancies, and escalates exceptions for human review.',
+        stat: { value: '91%', label: 'of invoices processed without intervention', evidence: null },
+      },
+      {
+        process: 'Automated deployment',
+        description: 'Orchestrates the release cycle: tests, environment validation, team notifications, and automatic rollback on anomalies.',
+        stat: { value: '0', label: 'manual interventions in production', evidence: null },
+      },
+    ],
+  },
+}[lang];
+
+const evidenceKeys = ['period', 'volume', 'definition', 'baseline'] as const;
+
+// Una ficha incompleta cuenta como «sin evidencia»: la cifra no se muestra.
+const hasEvidence = (e: Evidence | null): e is Evidence =>
+  !!e && evidenceKeys.every((key) => e[key]?.trim());
+
+const allBacked = content.cases.every((c) => hasEvidence(c.stat.evidence));
+---
+
+<section class="py-16 lg:py-24 bg-white" id="uso-interno" aria-labelledby="uso-interno-heading">
+  <div class="section-container">
+    <div class="max-w-3xl mb-10">
+      <div class="flex flex-wrap items-center gap-3 mb-4">
+        <span class="tag">{content.tag}</span>
+        <span class="kicker">{content.kicker}</span>
+      </div>
+      <h2 id="uso-interno-heading" class="text-3xl md:text-4xl font-bold tracking-tight text-text-primary mb-4">
+        {content.heading}
+      </h2>
+      <p class="text-text-secondary text-lg leading-relaxed">{content.sub}</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-5">
+      {content.cases.map((c) => {
+        const evidence = c.stat.evidence;
+        return (
+          <article class="card p-7 flex flex-col gap-4">
+            <h3 class="text-lg font-semibold text-text-primary leading-snug">{c.process}</h3>
+            <p class="text-sm text-text-secondary leading-relaxed flex-1">{c.description}</p>
+            {hasEvidence(evidence) && (
+              <div class="pt-4 border-t border-border">
+                <p class="text-3xl font-semibold text-text-primary tabular-nums">{c.stat.value}</p>
+                <p class="text-sm text-text-secondary mt-1">{c.stat.label}</p>
+                <dl class="mt-4 flex flex-col gap-2">
+                  {evidenceKeys.map((key) => (
+                    <div>
+                      <dt class="field-label">{content.evidenceLabels[key]}</dt>
+                      <dd class="text-xs text-text-primary leading-relaxed">{evidence[key]}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+          </article>
+        );
+      })}
+    </div>
+
+    {!allBacked && (
+      <p class="mt-6 max-w-3xl text-sm text-text-secondary leading-relaxed border-l-2 border-accent pl-4">
+        {content.evidenceNote}
+      </p>
+    )}
+  </div>
+</section>

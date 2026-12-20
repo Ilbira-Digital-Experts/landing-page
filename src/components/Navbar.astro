@@ -1,7 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
-import { useUI, pathWithLang, type Lang } from '../i18n/ui';
+import BookingLink from './BookingLink.astro';
+import { useUI, pathWithLang, auditHref, trainingHref, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -19,11 +20,14 @@ const links = [
   { label: t.nav.equipo, href: `/${lang}/equipo` },
 ];
 
+// Las tres fases del servicio. Formación va aparte en el menú: no es una fase,
+// es una sección de «Qué hacemos» (#formacion).
 const services = [
-  { label: t.subnav.auditoria, href: `/${lang}/que-hacemos/auditoria-agentops` },
+  { label: t.subnav.auditoria, href: auditHref(lang) },
   { label: t.subnav.implementacion, href: `/${lang}/que-hacemos/implementacion-de-agentes` },
   { label: t.subnav.gestionado, href: `/${lang}/que-hacemos/agentops-gestionado` },
 ];
+const training = { label: t.subnav.formacion, href: trainingHref(lang) };
 ---
 
 <header
@@ -31,10 +35,10 @@ const services = [
   class="fixed top-0 left-0 right-0 z-30 transition-all duration-300"
 >
   <div class="section-container">
-    <nav class="flex items-center justify-between h-16" aria-label="Navegación principal">
+    <nav class="flex items-center justify-between h-16" aria-label={t.mainNavLabel}>
 
       <!-- Logo -->
-      <a href={`/${lang}`} class="flex items-center group flex-shrink-0" aria-label="Ilbira Digital Experts — inicio">
+      <a href={`/${lang}`} class="flex items-center group flex-shrink-0" aria-label={t.homeLabel}>
         <Image src={logo} alt="Ilbira Digital Experts" class="h-9 w-auto" widths={[100, 200]} />
       </a>
 
@@ -57,6 +61,12 @@ const services = [
                   </a>
                 </li>
               ))}
+              <li class="h-px bg-border my-1.5" role="separator"></li>
+              <li>
+                <a href={training.href} class="block px-3 py-2 text-sm text-text-secondary hover:text-text-primary hover:bg-bg-elevated rounded-lg transition-colors">
+                  {training.label}
+                </a>
+              </li>
             </ul>
           </div>
         </div>
@@ -77,22 +87,23 @@ const services = [
           hreflang={otherLang}
           lang={otherLang}
           aria-label={t.langSwitchLabel}
+          data-lang-switch
           class="hidden sm:inline-flex px-3 py-2 text-sm font-mono text-text-secondary hover:text-text-primary rounded-lg hover:bg-bg-elevated transition-colors duration-150"
         >
           {otherLang.toUpperCase()}
         </a>
 
-        <button
-          data-cta="main"
-          class="btn-primary hidden md:inline-flex px-4 py-2 text-sm"
-        >
-          {t.ctaShort}
-        </button>
+        <BookingLink
+          lang={lang}
+          location="navbar"
+          label={t.ctaShort}
+          class="hidden md:inline-flex px-4 py-2 text-sm"
+        />
 
         <button
           id="mobile-menu-toggle"
           class="lg:hidden p-2.5 -mr-2 rounded-lg text-text-primary hover:bg-bg-elevated"
-          aria-label="Abrir menú"
+          aria-label={t.openMenuLabel}
           aria-expanded="false"
           aria-controls="mobile-menu"
         >
@@ -109,7 +120,7 @@ const services = [
   <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-border shadow-lg max-h-[calc(100vh-4rem)] overflow-y-auto">
     <div class="section-container py-4 flex flex-col gap-1">
       <p class="px-4 pt-2 pb-1 text-xs font-mono uppercase tracking-wider text-text-muted">{t.nav.queHacemos}</p>
-      {services.map(s => (
+      {[...services, training].map(s => (
         <a href={s.href} class="px-4 py-3 text-base text-text-secondary hover:text-text-primary rounded-lg hover:bg-bg-elevated transition-colors">
           {s.label}
         </a>
@@ -121,12 +132,11 @@ const services = [
         </a>
       ))}
       <div class="h-px bg-border my-2"></div>
-      <a href={otherLangHref} hreflang={otherLang} lang={otherLang} class="px-4 py-3 text-base text-text-secondary hover:text-text-primary rounded-lg hover:bg-bg-elevated transition-colors font-mono">
+      <a href={otherLangHref} hreflang={otherLang} lang={otherLang} data-lang-switch class="px-4 py-3 text-base text-text-secondary hover:text-text-primary rounded-lg hover:bg-bg-elevated transition-colors font-mono">
         {t.langSwitchTo} ({otherLang.toUpperCase()})
       </a>
-      <button data-cta="main" class="btn-primary w-full py-3.5 text-base justify-center mt-2">
-        {t.cta}
-      </button>
+      <BookingLink lang={lang} location="mobile-menu" class="w-full py-3.5 text-base justify-center mt-2" />
+      <p class="text-sm text-text-secondary text-center mt-2">{t.ctaNote}</p>
     </div>
   </div>
 </header>
@@ -148,11 +158,14 @@ const services = [
   window.addEventListener('scroll', update, { passive: true });
   update();
 
-  const BOOKING_URL = 'https://calendar.app.google/EGrDaNfbeRMD2y37A';
+  // El CTA principal (data-cta="main") es un enlace real a la agenda — ver
+  // BookingLink.astro —, así que no necesita JS.
 
-  document.querySelectorAll('[data-cta="main"]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      window.open(BOOKING_URL, '_blank', 'noopener,noreferrer');
+  // Al cambiar de idioma, conservar el ancla (#datos, #facturas…): las
+  // secciones tienen el mismo id en ambos idiomas.
+  document.querySelectorAll<HTMLAnchorElement>('a[data-lang-switch]').forEach(link => {
+    link.addEventListener('click', () => {
+      if (window.location.hash) link.hash = window.location.hash;
     });
   });
 

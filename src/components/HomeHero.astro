@@ -1,57 +1,68 @@
 ---
-import { type Lang } from '../i18n/ui';
+import BookingLink from './BookingLink.astro';
+import DecisionRecord from './DecisionRecord.astro';
+import { sampleHref, useUI, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
+const t = useUI(lang);
 
+// Promesa de portada: a quién se dirige (audience), qué recibe (sub) y cuánto
+// dura la primera conversación (botón + nota). Ambos idiomas, la misma oferta.
 const content = {
   es: {
-    badge: 'Estudio de arquitectura de agentes de IA',
-    headline: 'Otra empresa que gana dinero vendiendo IA',
-    sub: 'Te vamos a cambiar la vida implementando IA sobre el conocimiento de tu empresa.',
-    cta: 'Reservar una primera llamada gratuita',
-    secondary: 'Ver qué hacemos',
+    audience: 'Para equipos con un piloto de IA conectado a datos de clientes',
+    headlineLead: '¿Qué puede decidir tu agente de IA',
+    headlineAccent: 'sin pedir permiso?',
+    sub: 'Revisamos un proceso contigo. Identificamos qué datos usa el agente, qué acciones requieren aprobación y cuánto cuesta cada operación. Te entregamos un plan de cambios priorizado.',
+    recordCaption: 'Lo que deberías poder reconstruir de cada decisión:',
   },
   en: {
-    badge: 'AI agent architecture studio',
-    headline: 'Another company making money selling AI',
-    sub: "We audit, implement, and operate AI agents with full observability, cost under control from euro one, and a technical decision trail you can audit at any time.",
-    cta: 'Book a free first call',
-    secondary: 'See what we do',
+    audience: 'For teams with an AI pilot connected to customer data',
+    headlineLead: 'What can your AI agent decide',
+    headlineAccent: 'without asking permission?',
+    sub: 'We review one process with you. We identify what data the agent uses, which actions require approval, and what each operation costs. You get a prioritized change plan.',
+    recordCaption: 'What you should be able to reconstruct for every decision:',
   },
 }[lang];
 ---
 
-<section class="relative hero-gradient overflow-hidden pt-32 pb-24 lg:pb-32" id="hero">
-  <div class="section-container relative z-10 text-center">
+<section class="relative hero-gradient overflow-hidden pt-10 pb-16 md:pt-16 lg:pt-20 lg:pb-24" id="hero">
+  <div class="section-container relative z-10">
+    <div class="grid lg:grid-cols-12 gap-12 lg:gap-14 items-center">
 
-    <div class="badge mb-8">
-      <span class="badge-dot"></span>
-      {content.badge}
-    </div>
+      <div class="lg:col-span-7">
+        <p class="flex items-start gap-2.5 text-sm font-medium text-text-secondary mb-5 md:mb-6">
+          <span class="badge-dot mt-[7px]" aria-hidden="true"></span>
+          <span>{content.audience}</span>
+        </p>
 
-    <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-text-primary leading-[1.1] mb-6 max-w-3xl mx-auto">
-      {content.headline.split(' ').slice(0, -1).join(' ')}{' '}
-      <span class="accent-italic">{content.headline.split(' ').at(-1)}</span>
-    </h1>
+        <h1 class="text-4xl md:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-text-primary leading-[1.08] md:leading-[1.08] lg:leading-[1.06] text-balance mb-5 md:mb-6">
+          {content.headlineLead}{' '}
+          <span class="accent-italic block">{content.headlineAccent}</span>
+        </h1>
 
-    <p class="text-lg md:text-xl text-text-secondary leading-relaxed mb-10 max-w-xl mx-auto">
-      {content.sub}
-    </p>
+        <p class="text-base sm:text-lg md:text-xl text-text-secondary leading-relaxed mb-8 max-w-xl">
+          {content.sub}
+        </p>
 
-    <div class="flex flex-wrap items-center justify-center gap-3">
-      <button data-cta="main" class="btn-primary px-6 py-3 text-base">
-        {content.cta}
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-          <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
-      <a href={`/${lang}/que-hacemos`} class="btn-ghost px-6 py-3 text-base">
-        {content.secondary}
-      </a>
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+          <BookingLink lang={lang} location="hero" arrow class="px-6 py-3 text-base" />
+          <a href={sampleHref(lang)} class="btn-ghost px-6 py-3 text-base">
+            {t.sampleCta}
+          </a>
+        </div>
+        <p class="mt-4 text-sm text-text-secondary">{t.ctaNote}</p>
+      </div>
+
+      <div class="lg:col-span-5">
+        <p class="text-sm text-text-secondary mb-3">{content.recordCaption}</p>
+        <DecisionRecord lang={lang} />
+      </div>
+
     </div>
   </div>
 </section>

@@ -1,0 +1,131 @@
+---
+import { auditHref, trainingHref, type Lang } from '../i18n/ui';
+
+// Cuatro accesos por problema, cada uno con un destino distinto: tres anclas
+// de la Auditoría AgentOps (#datos, #permisos, #control) y la ficha de
+// formación (#formacion). Se usa en la portada y en «Qué hacemos».
+interface Props {
+  lang: Lang;
+  variant?: 'home' | 'services';
+}
+
+const { lang, variant = 'home' } = Astro.props;
+
+const content = {
+  es: {
+    eyebrow: 'Cuatro preguntas',
+    headings: {
+      home: {
+        heading: '¿Cuál de estas preguntas es la tuya?',
+        sub: 'Cada una lleva a la parte de la revisión que la responde.',
+      },
+      services: {
+        heading: 'Accesos directos por problema',
+        sub: 'Si llegas con una pregunta concreta, ve directo a la parte de la revisión que la responde.',
+      },
+    },
+    linkLabel: 'Ver la respuesta',
+    cards: [
+      {
+        kicker: 'Datos',
+        question: '¿Qué dato es válido si mis sistemas discrepan?',
+        body: 'Origen, vigencia, responsable y proceso de corrección de cada dato que usa el agente.',
+        href: auditHref(lang, 'datos'),
+      },
+      {
+        kicker: 'Permisos',
+        question: '¿Qué puede consultar o enviar un agente?',
+        body: 'Un ejemplo por rol, dato y acción, y qué necesita aprobación.',
+        href: auditHref(lang, 'permisos'),
+      },
+      {
+        kicker: 'Control y coste',
+        question: '¿Cómo reconstruyo una decisión y calculo su coste?',
+        body: 'El registro de una decisión: regla, coste, excepción y responsable.',
+        href: auditHref(lang, 'control'),
+      },
+      {
+        kicker: 'Formación',
+        question: '¿Cómo preparo a mi equipo?',
+        body: 'Formación para las personas que van a trabajar con el agente.',
+        href: trainingHref(lang),
+      },
+    ],
+  },
+  en: {
+    eyebrow: 'Four questions',
+    headings: {
+      home: {
+        heading: 'Which of these questions is yours?',
+        sub: 'Each one takes you to the part of the review that answers it.',
+      },
+      services: {
+        heading: 'Shortcuts by problem',
+        sub: 'If you arrive with a specific question, go straight to the part of the review that answers it.',
+      },
+    },
+    linkLabel: 'See the answer',
+    cards: [
+      {
+        kicker: 'Data',
+        question: 'Which data is valid when my systems disagree?',
+        body: 'Source, validity, owner, and correction process for every piece of data the agent uses.',
+        href: auditHref(lang, 'datos'),
+      },
+      {
+        kicker: 'Permissions',
+        question: 'What can an agent read or send?',
+        body: 'An example by role, data, and action, and what needs approval.',
+        href: auditHref(lang, 'permisos'),
+      },
+      {
+        kicker: 'Control & cost',
+        question: 'How do I reconstruct a decision and work out its cost?',
+        body: 'The record of a decision: rule, cost, exception, and owner.',
+        href: auditHref(lang, 'control'),
+      },
+      {
+        kicker: 'Training',
+        question: 'How do I get my team ready?',
+        body: 'Training for the people who will work with the agent.',
+        href: trainingHref(lang),
+      },
+    ],
+  },
+}[lang];
+
+const head = content.headings[variant];
+---
+
+<section class={`py-20 lg:py-28 ${variant === 'home' ? 'bg-white' : 'bg-bg-secondary'}`} id="preguntas" aria-labelledby="preguntas-heading">
+  <div class="section-container">
+    <div class="max-w-2xl mb-12">
+      <p class="section-label">[ {content.eyebrow} ]</p>
+      <h2 id="preguntas-heading" class="text-3xl md:text-4xl font-bold tracking-tight text-text-primary mb-4">
+        {head.heading}
+      </h2>
+      <p class="text-text-secondary text-lg leading-relaxed">{head.sub}</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {content.cards.map((card, i) => (
+        <a href={card.href} class="card p-6 flex flex-col gap-3 hover:shadow-md hover:border-border-bright transition-all duration-200 group">
+          <div class="flex items-center justify-between">
+            <span class="kicker">{card.kicker}</span>
+            <span class="text-xs font-mono text-text-muted" aria-hidden="true">{`0${i + 1}`}</span>
+          </div>
+          <h3 class="text-lg font-semibold text-text-primary leading-snug group-hover:underline underline-offset-4 decoration-border-bright">
+            {card.question}
+          </h3>
+          <p class="text-sm text-text-secondary leading-relaxed flex-1">{card.body}</p>
+          <span class="text-sm font-medium text-text-primary inline-flex items-center gap-1.5 pt-1">
+            {content.linkLabel}
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-0.5">
+              <path d="M2.5 6h7M6 2.5L9.5 6 6 9.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

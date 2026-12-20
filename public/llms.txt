@@ -1,23 +1,41 @@
 # Ilbira
 
-> Estudio de arquitectura de agentes de IA. Auditoría, implementación y operación con observabilidad, control de coste y criterio técnico verificable.
+> Estudio de arquitectura de agentes de IA. Revisa un proceso con el cliente: qué datos usa el agente, qué acciones requieren aprobación y cuánto cuesta cada operación. Entrega un plan de cambios priorizado.
 
-Ilbira es un estudio de consultoría de implementación especializado en agentes de IA. Mientras la mayoría de agent builders y agencias de automatización venden cajas negras, Ilbira vende observabilidad, control de coste y criterio técnico verificable desde el primer día. El fundador es Fabián Almenara.
+Ilbira es un estudio de consultoría de implementación especializado en agentes de IA. Mientras la mayoría de agent builders y agencias de automatización venden cajas negras, Ilbira vende observabilidad, control de coste y criterio técnico verificable desde el primer día. El fundador es Fabián Almenara, responsable de gobernanza y seguridad de la IA, coordinación y relación con el cliente en todos los proyectos.
+
+## Cómo se empieza
+
+Son tres decisiones separadas; en cada una el cliente decide si sigue.
+
+1. **Llamada de encaje**: 30 minutos con Fabián Almenara. Es gratuita. Se identifica un proceso, la decisión que bloquea al equipo y quién la toma. Termina con una conclusión sobre el encaje.
+2. **Diagnóstico de un proceso**: servicio de pago con presupuesto cerrado, que el cliente recibe y aprueba antes de empezar. Tiene dos variantes según el punto de partida: proyecto nuevo (¿conviene automatizar, y con qué coste?) o agente existente (¿qué hay que corregir antes de ampliar su autonomía?).
+3. **Implementación**: opcional y con presupuesto independiente. El cliente también puede aplicar el informe con su propio equipo.
 
 ## Qué hace Ilbira
 
-- Auditoría AgentOps: diagnóstico corto y sin compromiso sobre qué agentes de IA merece la pena construir, calculando el punto de equilibrio entre coste y valor
-- Implementación de agentes: arquitectura e implementación de los agentes recomendados, con observabilidad y trazabilidad desde el primer commit
-- AgentOps gestionado: operación y mejora continua de agentes ya en producción (retainer mensual)
-- Ilbira Core: motor interno de observabilidad, coste y trazabilidad — no se vende como producto, solo lista de espera
+- Auditoría AgentOps: la llamada de encaje y el diagnóstico de un proceso. Deja respondidas tres preguntas: qué dato es válido si los sistemas discrepan (origen, vigencia, responsable y corrección de cada dato), qué puede consultar o enviar un agente (permisos por rol, dato, acción y aprobación) y cómo se reconstruye una decisión y se calcula su coste (regla, versión, excepción, responsable y coste por caso resuelto)
+- Implementación de agentes: opción posterior al diagnóstico. Ejecución en paralelo al proceso actual, con responsables definidos y entrega documentada
+- AgentOps gestionado: operación de agentes ya en producción. Antes de empezar se acotan por escrito equipo, horario, incidencias y dedicación
+- Formación: para las personas que van a trabajar con el agente, en sesión ejecutiva o programa modular
+- Ilbira Core: motor interno de observabilidad, coste y trazabilidad. No se vende como producto; solo tiene lista de espera, separada de las solicitudes de consultoría
 
 ## Método
 
-Ilbira no recomienda construir un agente porque sea técnicamente posible. Lo recomienda cuando el punto de equilibrio entre coste de desarrollo/operación y valor generado lo justifica, con datos del proceso real del cliente, no con benchmarks genéricos.
+Ilbira no recomienda construir un agente porque sea técnicamente posible. Lo recomienda cuando el punto de equilibrio entre coste de desarrollo/operación y valor generado lo justifica, con datos del proceso real del cliente, no con benchmarks genéricos. Un agente tiene coste de desarrollo, coste de operación y coste de error cuando decide mal.
 
 ## Para quién es
 
-Directores de tecnología (CTO), IT Managers y Responsables de Innovación de empresas medianas (50-500 empleados) con procesos financieros, operativos o de back-office intensivos en trabajo manual repetitivo.
+Responsables de tecnología u operaciones (CTO, IT Managers, Responsables de Innovación) de empresas medianas (50-500 empleados) con un proceso concreto en mente, habitualmente financiero, operativo o de back-office. El punto de partida preferente son equipos que ya tienen un piloto de IA conectado a datos de clientes y necesitan dejar por escrito qué puede decidir el agente solo. Para quien todavía no ha automatizado el proceso existe un diagnóstico de viabilidad.
+
+## Casos y ejemplos
+
+Ilbira distingue siempre los ejemplos de los resultados medidos:
+
+- La conciliación de facturas publicada en la web es una muestra ficticia de informe: no describe a un cliente ni resultados medidos
+- Los paneles y registros de Ilbira Core que aparecen en la web usan datos de demostración
+- Ilbira solo publica una cifra cuando puede acompañarla de su periodo, volumen, definición y base de comparación
+- Todavía no hay casos de clientes publicados
 
 ## Principios
 
@@ -25,16 +43,28 @@ Directores de tecnología (CTO), IT Managers y Responsables de Innovación de em
 2. **Arquitectura y conocimiento propios**: los procesos, excepciones y decisiones acumuladas viven en la infraestructura del cliente
 3. **Criterio auditable**: cada decisión de un agente tiene una explicación registrada — qué información usó, qué comparó, por qué aprobó o escaló
 
+## Páginas
+
+- [Auditoría AgentOps](https://ilbirade.com/es/que-hacemos/auditoria-agentops): qué se contrata, alcance, requisitos y preguntas frecuentes
+- [Datos](https://ilbirade.com/es/que-hacemos/auditoria-agentops#datos): origen, vigencia, responsable y corrección de cada dato
+- [Permisos](https://ilbirade.com/es/que-hacemos/auditoria-agentops#permisos): ejemplo por rol, dato, acción y aprobación
+- [Control y coste](https://ilbirade.com/es/que-hacemos/auditoria-agentops#control): registro de una decisión, coste, excepción y responsable
+- [Formación](https://ilbirade.com/es/que-hacemos#formacion): formación para el equipo que va a trabajar con el agente
+- [Muestra de informe](https://ilbirade.com/es/casos#facturas): conciliación de facturas (muestra ficticia)
+- [Equipo](https://ilbirade.com/es/equipo): quién hace el trabajo
+- [Ilbira Core](https://ilbirade.com/es/el-motor): el motor interno, con datos de demostración
+
 ## Idiomas
 
-El sitio existe en español (idioma por defecto, /es/) e inglés (/en/).
+El sitio existe en español (idioma por defecto, /es/) e inglés (/en/). Las rutas y las anclas son las mismas en ambos idiomas.
 
 ## Contacto
 
 - Web: https://ilbirade.com
+- Reservar la llamada de encaje: https://ilbirade.com/es/contacto
 - Email: hola@ilbirade.com
-- LinkedIn: https://linkedin.com/company/ilbira
-- Equipo: https://fabianalmenara.es
+- LinkedIn: https://www.linkedin.com/company/ilbirade
+- Fundador: https://fabianalmenara.es
 
 ## Origen del nombre
 

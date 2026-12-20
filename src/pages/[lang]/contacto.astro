@@ -1,10 +1,11 @@
 ---
 import { langStaticPaths } from '../../i18n/paths';
-import { useUI, type Lang } from '../../i18n/ui';
+import { auditHref, useUI, type Lang } from '../../i18n/ui';
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
 import SlideInForm from '../../components/SlideInForm.astro';
+import BookingLink from '../../components/BookingLink.astro';
 import '../../styles/global.css';
 
 export function getStaticPaths() {
@@ -17,18 +18,34 @@ const t = useUI(lang);
 const content = {
   es: {
     title: 'Contacto — Ilbira',
-    description: 'Reserva tu Auditoría AgentOps: un diagnóstico corto y sin compromiso sobre qué agentes de IA merece la pena construir.',
+    description: 'Reserva una llamada de encaje gratuita de 30 minutos con Fabián Almenara para revisar un proceso con agentes de IA.',
     eyebrow: 'Contacto',
-    heading: 'Hablemos de tu caso.',
-    sub: 'El primer paso siempre es el mismo: la Auditoría AgentOps. Un diagnóstico corto, sin compromiso, con hallazgos concretos sobre qué merece la pena automatizar.',
+    heading: 'Hablemos de un proceso concreto.',
+    sub: 'El primer paso es una llamada de encaje de 30 minutos con Fabián. Es gratuita y termina con una conclusión clara: si una revisión tiene sentido en tu caso o no.',
+    prepareTitle: 'Para aprovechar la llamada, trae tres cosas',
+    prepare: [
+      'El proceso, en una frase.',
+      'La decisión que tiene bloqueado al equipo.',
+      'Quién toma esa decisión.',
+    ],
+    prepareNote: 'No hace falta compartir datos de clientes ni credenciales.',
+    detailLink: 'Ver qué es gratis y qué requiere presupuesto',
     directLabel: 'O escríbenos directamente a',
   },
   en: {
     title: 'Contact — Ilbira',
-    description: 'Book your AgentOps Audit: a short, no-obligation diagnostic on which AI agents are worth building.',
+    description: 'Book a free 30-minute fit call with Fabián Almenara to review a process that runs on AI agents.',
     eyebrow: 'Contact',
-    heading: "Let's talk about your case.",
-    sub: 'The first step is always the same: the AgentOps Audit. A short, no-obligation diagnostic with concrete findings on what’s worth automating.',
+    heading: "Let's talk about one specific process.",
+    sub: "The first step is a 30-minute fit call with Fabián. It's free and it ends with a clear answer: whether a review makes sense for you or not.",
+    prepareTitle: 'To get the most out of the call, bring three things',
+    prepare: [
+      'The process, in one sentence.',
+      'The decision that has your team blocked.',
+      'Who makes that decision.',
+    ],
+    prepareNote: "You don't need to share customer data or credentials.",
+    detailLink: "See what's free and what's paid",
     directLabel: 'Or email us directly at',
   },
 }[lang];
@@ -38,17 +55,41 @@ const content = {
   <SlideInForm lang={lang} />
   <Navbar lang={lang} />
   <main>
-    <section class="pt-40 pb-32 text-center">
-      <div class="section-container max-w-xl">
-        <p class="section-label">{content.eyebrow}</p>
-        <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-text-primary mb-5">{content.heading}</h1>
-        <p class="text-text-secondary text-lg leading-relaxed mb-10">{content.sub}</p>
-        <button data-cta="main" class="btn-primary px-8 py-3.5 text-base">
-          {t.cta}
-        </button>
-        <p class="text-sm text-text-muted mt-8">
-          {content.directLabel} <a href="mailto:hola@ilbirade.com" class="text-text-primary hover:text-accent underline underline-offset-4">hola@ilbirade.com</a>
-        </p>
+    <section class="pt-16 pb-24 lg:pt-24 lg:pb-32">
+      <div class="section-container">
+        <div class="grid lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+
+          <div class="lg:col-span-7">
+            <p class="section-label">[ {content.eyebrow} ]</p>
+            <h1 class="page-title mb-5">
+              {content.heading}
+            </h1>
+            <p class="text-text-secondary text-lg leading-relaxed mb-8 max-w-xl">{content.sub}</p>
+            <BookingLink lang={lang} location="contact" arrow class="px-8 py-3.5 text-base" />
+            <p class="mt-4 text-sm text-text-secondary">{t.ctaNote}</p>
+            <p class="text-sm text-text-secondary mt-10">
+              {content.directLabel}{' '}
+              <a href="mailto:hola@ilbirade.com" class="text-text-primary hover:text-accent underline underline-offset-4">hola@ilbirade.com</a>
+            </p>
+          </div>
+
+          <aside class="lg:col-span-5 card p-7">
+            <h2 class="text-base font-semibold text-text-primary mb-5">{content.prepareTitle}</h2>
+            <ol class="flex flex-col gap-4 mb-5">
+              {content.prepare.map((item, i) => (
+                <li class="flex items-start gap-3 text-sm text-text-primary leading-relaxed">
+                  <span class="font-mono text-xs text-accent-hover pt-0.5" aria-hidden="true">{`0${i + 1}`}</span>
+                  {item}
+                </li>
+              ))}
+            </ol>
+            <p class="text-sm text-text-secondary leading-relaxed pt-5 border-t border-border mb-4">
+              {content.prepareNote}
+            </p>
+            <a href={auditHref(lang)} class="link-arrow">{content.detailLink}</a>
+          </aside>
+
+        </div>
       </div>
     </section>
   </main>

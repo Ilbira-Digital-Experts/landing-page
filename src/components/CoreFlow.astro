@@ -1,5 +1,5 @@
 ---
-import { type Lang } from '../i18n/ui';
+import { auditHref, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -12,6 +12,8 @@ const content = {
     label: 'Por dentro',
     heading: 'Cómo funciona Ilbira Core',
     sub: 'Así es como estructuramos internamente cada agente que arquitecturamos para un cliente.',
+    demoNote: 'Los paneles usan datos de ejemplo.',
+    reviewLink: 'Ver cómo usamos este registro para revisar una decisión',
     steps: [
       {
         title: 'Describe',
@@ -36,7 +38,7 @@ const content = {
           status: '● activo',
           rows: [
             { k: 'Automatización', v: '89%', cls: 'text-success' },
-            { k: 'Coste / transacc.', v: '€0.021', cls: 'text-text-primary' },
+            { k: 'Coste / transacc.', v: '0,021\u00a0€', cls: 'text-text-primary' },
             { k: 'Decisiones hoy', v: '147', cls: 'text-text-primary' },
             { k: 'Escaladas', v: '12', cls: 'text-warning' },
             { k: 'Último evento', v: 'hace 2 min', cls: 'text-text-muted' },
@@ -51,6 +53,8 @@ const content = {
     label: 'Under the hood',
     heading: 'How Ilbira Core works',
     sub: 'This is how we internally structure every agent we architect for a client.',
+    demoNote: 'The panels use sample data.',
+    reviewLink: 'See how we use this record to review a decision',
     steps: [
       {
         title: 'Describe',
@@ -99,6 +103,7 @@ const content = {
       <p class="text-text-secondary text-lg">
         {content.sub}
       </p>
+      <p class="mt-4"><span class="tag tag-sample">{content.demoNote}</span></p>
     </div>
 
     <div class="flex flex-col lg:flex-row gap-0 relative">
@@ -193,7 +198,10 @@ const content = {
       >
         {content.ctaLabel}
       </button>
-      <p class="text-xs text-text-muted mt-3">{content.ctaHint}</p>
+      <p class="text-sm text-text-secondary mt-3">{content.ctaHint}</p>
+      <p class="mt-6">
+        <a href={auditHref(lang, 'control')} class="link-arrow">{content.reviewLink}</a>
+      </p>
     </div>
   </div>
 </section>

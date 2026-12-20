@@ -1,5 +1,5 @@
 ---
-import { useUI, type Lang } from '../i18n/ui';
+import { LINKEDIN_URL, useUI, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -21,7 +21,7 @@ const t = useUI(lang);
       </div>
 
       <!-- Links -->
-      <nav class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6" aria-label="Footer navigation">
+      <nav class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6" aria-label={t.footerNavLabel}>
         <a
           href="mailto:hola@ilbirade.com"
           class="text-sm text-text-muted hover:text-text-primary transition-colors"
@@ -35,11 +35,11 @@ const t = useUI(lang);
           {t.privacyLink}
         </a>
         <a
-          href="https://linkedin.com/company/ilbira"
+          href={LINKEDIN_URL}
           target="_blank"
           rel="noopener noreferrer"
           class="text-sm text-text-muted hover:text-text-primary transition-colors flex items-center gap-1.5"
-          aria-label="Ilbira en LinkedIn (abre en nueva pestaña)"
+          aria-label={`${t.linkedinLabel} (${t.opensInNewTab})`}
         >
           LinkedIn
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

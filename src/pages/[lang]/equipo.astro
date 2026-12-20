@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { langStaticPaths } from '../../i18n/paths';
 import { type Lang } from '../../i18n/ui';
+import { EXPERIENCE_SINCE, type TeamMember } from '../../lib/team';
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
@@ -19,165 +20,390 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as Lang;
 
-// Años en la industria del software de cada miembro con `since` — se suman
-// para la cifra de experiencia combinada, así se mantiene correcta con el tiempo.
-const currentYear = new Date().getFullYear();
-const experienceSince = { fabian: 2009, fran: 2012, tomas: 2017, juan: 2018 };
-const totalYearsExperience = Object.values(experienceSince).reduce(
-  (sum, since) => sum + (currentYear - since),
-  0
-);
+// Todo el equipo cabe en la primera pantalla: un selector con las cuatro
+// personas y una sola ficha, con el mismo formato para todos. Fabián va
+// primero y seleccionado: la página abre con su papel (gobernanza y seguridad
+// de la IA del cliente, coordinación y relación con el cliente). La
+// experiencia se atribuye a cada profesional: año de inicio y especialidad.
+//
+// En el selector cada persona se presenta por su función, dicha en llano (qué
+// hace por el cliente), no por un rótulo genérico. «Tu interlocutor» es el
+// distintivo de Fabián y va además de su función, no en su lugar.
+//
+// El selector no lleva JavaScript: son botones de opción (radio) y CSS. Las
+// cuatro fichas están siempre en el HTML; solo cambia cuál se ve.
+//
+// PENDIENTE DE CONFIRMAR por Ilbira: el párrafo `how.body` (cómo se incorporan
+// los colaboradores independientes). Los clientes citados en la carta de
+// presentación no se listan aquí hasta saber a qué profesional corresponde
+// cada uno.
+interface Person {
+  key: TeamMember;
+  name: string;
+  // Qué hace esa persona por el cliente. Es lo que se lee en el selector.
+  focus: string;
+  // Cargo formal: solo donde añade algo a la función.
+  title?: string;
+  specialty: string;
+  paragraphs: string[];
+  link: { href: string; label: string; kind: 'web' | 'linkedin' };
+}
 
-const content = {
+const photos: Record<TeamMember, ImageMetadata> = {
+  fabian: fabianPhoto,
+  fran: franPhoto,
+  juan: juanPhoto,
+  tomas: tomasPhoto,
+};
+
+const content: Record<Lang, {
+  title: string;
+  description: string;
+  eyebrow: string;
+  heading: string;
+  pickerHint: string;
+  leadLabel: string;
+  sinceLabel: string;
+  specialtyLabel: string;
+  how: { title: string; body: string };
+  people: Person[];
+}> = {
   es: {
     title: 'Equipo — Ilbira',
-    description: 'El equipo de Ilbira: arquitectura de agentes de IA con foco en observabilidad y control de coste.',
+    description: 'Fabián Almenara se ocupa de la gobernanza y la seguridad de tu IA y es tu interlocutor. Los especialistas se incorporan según el proyecto.',
     eyebrow: 'Equipo',
-    experienceHeading: 'Amplia experiencia en ingeniería de software, aplicada ahora a sistemas de IA en producción.',
-    experienceCaption: 'Años combinados en la industria del software',
-    heading: 'Quiénes somos',
-    pendingRole: 'Rol pendiente',
-    pendingBio: 'Bio pendiente.',
-    team: [
+    heading: 'Un responsable en cada proyecto, y los especialistas que el proceso necesite.',
+    pickerHint: 'Elige una persona para ver su perfil.',
+    leadLabel: 'Tu interlocutor',
+    sinceLabel: 'En la industria del software desde',
+    specialtyLabel: 'Especialidad',
+    how: {
+      title: 'Cómo se forma el equipo de cada proyecto',
+      body: 'Fran, Juan y Tomás son profesionales independientes con los que Fabián lleva años trabajando. Se incorporan a un proyecto cuando el alcance necesita su especialidad, y lo sabes antes de empezar: el presupuesto indica quién participa y de qué se encarga.',
+    },
+    people: [
       {
+        key: 'fabian',
         name: 'Fabián Almenara',
-        role: 'AI Solution Architect — Fundador',
-        bio: 'Fabián no es el mejor programador del mundo —para eso están sus compañeros—. Su labor en Ilbira es estar presente en las tomas de decisiones de arquitectura, la gestión de proyectos y la relación con los clientes.',
-        photo: fabianPhoto,
-        link: { href: 'https://fabianalmenara.es', label: 'Más sobre Fabián en fabianalmenara.es' },
+        focus: 'Gobernanza y seguridad de tu IA',
+        title: 'AI Solution Architect — Fundador',
+        specialty: 'Gobernanza y seguridad de agentes de IA, coordinación y relación con el cliente',
+        paragraphs: [
+          'Fabián se ocupa de la gobernanza y la seguridad de tu IA: qué puede decidir el agente por su cuenta, con qué datos y con qué permisos. Es tu interlocutor en todos los proyectos: atiende la llamada de encaje, dirige el diagnóstico y coordina al equipo.',
+          'No es el mejor programador del mundo —para eso están sus compañeros—. Ha liderado equipos de software de hasta 30 personas, en proyectos de desarrollo y DevOps, sin dejar nunca el código de lado.',
+        ],
+        link: { href: 'https://fabianalmenara.es', label: 'Más sobre Fabián en fabianalmenara.es', kind: 'web' },
       },
       {
+        key: 'fran',
         name: 'Fran Beltrán',
-        role: 'Senior AI Engineer',
-        bio: 'Fran y Fabián llevan mucho tiempo trabajando juntos. Es especialista en ingeniería de software y domina el desarrollo full stack. Desde que estalló la IA, su foco principal está en aplicar esos mismos estándares de calidad a la construcción de aplicaciones basadas en IA.',
-        photo: franPhoto,
-        link: { href: 'https://www.linkedin.com/in/franjbeltran/', label: 'LinkedIn', icon: 'linkedin' },
+        focus: 'Arquitecto de IA',
+        specialty: 'Desarrollo full stack con JavaScript e IA aplicada al ciclo de vida del software',
+        paragraphs: [
+          'Fran y Fabián llevan mucho tiempo trabajando juntos. Es especialista en ingeniería de software y domina el desarrollo full stack. Desde que estalló la IA, su foco principal está en aplicar esos mismos estándares de calidad a la construcción de aplicaciones basadas en IA.',
+        ],
+        link: { href: 'https://www.linkedin.com/in/franjbeltran/', label: 'LinkedIn', kind: 'linkedin' },
       },
       {
+        key: 'juan',
         name: 'Juan Sánchez',
-        role: 'Senior AI Engineer',
-        bio: 'Ingeniero industrial de formación y desarrollador por vocación, con un Máster en Desarrollo de Software. Lleva desde 2018 entre frontend, backend y arquitectura de aplicaciones, y últimamente buena parte de su curiosidad se la llevan la IA, los agentes y la automatización.',
-        photo: juanPhoto,
-        link: { href: 'https://www.linkedin.com/in/juan-s%C3%A1nchez-satorres/', label: 'LinkedIn', icon: 'linkedin' },
+        focus: 'Ingeniero de IA',
+        specialty: 'Frontend, backend y arquitectura de aplicaciones; agentes de IA y automatización',
+        paragraphs: [
+          'Ingeniero industrial de formación y desarrollador por vocación, con un Máster en Desarrollo de Software. Lleva desde 2018 entre frontend, backend y arquitectura de aplicaciones, y últimamente buena parte de su curiosidad se la llevan la IA, los agentes y la automatización.',
+        ],
+        link: { href: 'https://www.linkedin.com/in/juan-s%C3%A1nchez-satorres/', label: 'LinkedIn', kind: 'linkedin' },
       },
       {
+        key: 'tomas',
         name: 'Tomás Gianni',
-        role: 'Experimentado Data Engineer y ML Engineer',
-        bio: 'Tener los datos limpios y ordenados es su motivación diaria. Como le gusta decir: "la IA que hoy todo el mundo conoce no es más que una respuesta probabilística a un conjunto de datos". Los datos son la base de todo lo demás.',
-        photo: tomasPhoto,
-        link: { href: 'https://www.linkedin.com/in/tomas-gianni/', label: 'LinkedIn', icon: 'linkedin' },
+        focus: 'Cuida de tus datos',
+        title: 'Experimentado Data Engineer y ML Engineer',
+        specialty: 'Ingeniería de datos, Machine Learning y Python',
+        paragraphs: [
+          'Tener los datos limpios y ordenados es su motivación diaria. Como le gusta decir: "la IA que hoy todo el mundo conoce no es más que una respuesta probabilística a un conjunto de datos". Los datos son la base de todo lo demás.',
+        ],
+        link: { href: 'https://www.linkedin.com/in/tomas-gianni/', label: 'LinkedIn', kind: 'linkedin' },
       },
     ],
   },
   en: {
     title: 'Team — Ilbira',
-    description: "Ilbira's team: AI agent architecture with a focus on observability and cost control.",
+    description: 'Fabián Almenara is responsible for the governance and security of your AI and is your point of contact. Specialists join depending on the project.',
     eyebrow: 'Team',
-    experienceHeading: 'Extensive software engineering experience, now applied to production AI systems.',
-    experienceCaption: 'Combined years in the software industry',
-    heading: 'Who we are',
-    pendingRole: 'Role pending',
-    pendingBio: 'Bio pending.',
-    team: [
+    heading: 'One person accountable on every project, plus the specialists the process needs.',
+    pickerHint: 'Select a person to see their profile.',
+    leadLabel: 'Your point of contact',
+    sinceLabel: 'In the software industry since',
+    specialtyLabel: 'Specialty',
+    how: {
+      title: 'How the team for each project comes together',
+      body: 'Fran, Juan, and Tomás are independent professionals Fabián has worked with for years. They join a project when the scope needs their specialty, and you know before it starts: the quote states who takes part and what they are responsible for.',
+    },
+    people: [
       {
+        key: 'fabian',
         name: 'Fabián Almenara',
-        role: 'AI Solution Architect — Founder',
-        bio: "Fabián isn't the best programmer in the world — that's what his colleagues are for. His role at Ilbira is being present in architecture decisions, project management, and client relationships.",
-        photo: fabianPhoto,
-        link: { href: 'https://fabianalmenara.es', label: "More about Fabián at fabianalmenara.es" },
+        focus: 'AI governance and security',
+        title: 'AI Solution Architect — Founder',
+        specialty: 'AI agent governance and security, coordination, and the client relationship',
+        paragraphs: [
+          'Fabián is responsible for the governance and security of your AI: what the agent can decide on its own, with which data, and with which permissions. He is your point of contact on every project: he takes the fit call, leads the diagnostic, and coordinates the team.',
+          "He isn't the best programmer in the world — that's what his colleagues are for. He has led software teams of up to 30 people on development and DevOps projects, without ever stepping away from the code.",
+        ],
+        link: { href: 'https://fabianalmenara.es', label: 'More about Fabián at fabianalmenara.es', kind: 'web' },
       },
       {
+        key: 'fran',
         name: 'Fran Beltrán',
-        role: 'Senior AI Engineer',
-        bio: "Fran and Fabián have worked together for a long time. He specializes in software engineering and is a full-stack expert. Since AI took off, his main focus has been applying that same standard of software quality to building AI-based applications.",
-        photo: franPhoto,
-        link: { href: 'https://www.linkedin.com/in/franjbeltran/', label: 'LinkedIn', icon: 'linkedin' },
+        focus: 'AI Architect',
+        specialty: 'Full-stack JavaScript development and AI applied to the software lifecycle',
+        paragraphs: [
+          'Fran and Fabián have worked together for a long time. He specializes in software engineering and is a full-stack expert. Since AI took off, his main focus has been applying that same standard of software quality to building AI-based applications.',
+        ],
+        link: { href: 'https://www.linkedin.com/in/franjbeltran/', label: 'LinkedIn', kind: 'linkedin' },
       },
       {
+        key: 'juan',
         name: 'Juan Sánchez',
-        role: 'Senior AI Engineer',
-        bio: "An industrial engineer by training and a developer by vocation, with a Master's in Software Development. Since 2018 he's worked across frontend, backend, and application architecture, and lately much of his curiosity goes into AI, agents, and automation.",
-        photo: juanPhoto,
-        link: { href: 'https://www.linkedin.com/in/juan-s%C3%A1nchez-satorres/', label: 'LinkedIn', icon: 'linkedin' },
+        focus: 'AI Engineer',
+        specialty: 'Frontend, backend, and application architecture; AI agents and automation',
+        paragraphs: [
+          "An industrial engineer by training and a developer by vocation, with a Master's in Software Development. Since 2018 he's worked across frontend, backend, and application architecture, and lately much of his curiosity goes into AI, agents, and automation.",
+        ],
+        link: { href: 'https://www.linkedin.com/in/juan-s%C3%A1nchez-satorres/', label: 'LinkedIn', kind: 'linkedin' },
       },
       {
+        key: 'tomas',
         name: 'Tomás Gianni',
-        role: 'Experienced Data Engineer & ML Engineer',
-        bio: 'Keeping data clean and well-organized is his daily motivation. As he likes to say: "the AI everyone knows today is nothing more than a probabilistic response to a dataset." Data is the foundation for everything else.',
-        photo: tomasPhoto,
-        link: { href: 'https://www.linkedin.com/in/tomas-gianni/', label: 'LinkedIn', icon: 'linkedin' },
+        focus: 'Looks after your data',
+        title: 'Experienced Data Engineer & ML Engineer',
+        specialty: 'Data engineering, machine learning, and Python',
+        paragraphs: [
+          'Keeping data clean and well-organized is his daily motivation. As he likes to say: "the AI everyone knows today is nothing more than a probabilistic response to a dataset." Data is the foundation for everything else.',
+        ],
+        link: { href: 'https://www.linkedin.com/in/tomas-gianni/', label: 'LinkedIn', kind: 'linkedin' },
       },
     ],
   },
-}[lang];
+};
+
+const t = content[lang];
+// «Tu interlocutor» distingue a Fabián; el resto se presenta por su función.
+const isLead = (person: Person) => person.key === 'fabian';
 ---
 
-<Layout lang={lang} title={content.title} description={content.description}>
+<Layout lang={lang} title={t.title} description={t.description}>
   <SlideInForm lang={lang} />
   <Navbar lang={lang} />
   <main>
-    <section class="pt-40 pb-16">
+    <!-- Selector de personas + ficha. Fabián abre la página. -->
+    <section class="pt-10 pb-14 sm:pt-16 lg:pt-24 lg:pb-16">
       <div class="section-container">
-        <p class="section-label">[ {content.eyebrow} ]</p>
-        <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-text-primary leading-tight max-w-2xl mb-10">
-          {content.experienceHeading}
+        <p class="section-label">[ {t.eyebrow} ]</p>
+        <h1 class="page-title max-w-4xl mb-6 sm:mb-8">
+          {t.heading}
         </h1>
-        <div class="flex items-baseline gap-1 text-accent">
-          <span class="text-3xl md:text-4xl font-bold">+</span>
-          <span class="text-6xl md:text-7xl font-bold">{totalYearsExperience}</span>
-        </div>
-        <p class="text-text-secondary text-sm md:text-base mt-2">{content.experienceCaption}</p>
-      </div>
-    </section>
 
-    <section class="pb-24">
-      <div class="section-container">
-        <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-text-primary mb-12">{content.heading}</h2>
+        <p id="team-hint" class="text-sm text-text-secondary mb-3">{t.pickerHint}</p>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {content.team.map(person => (
-            <div class="flex flex-col">
-              <div
-                class="w-24 h-24 rounded-full bg-bg-elevated border border-border flex items-center justify-center mb-5 flex-shrink-0 overflow-hidden"
-                role="img"
-                aria-label={person.name}
+        <!-- Cada persona son tres hermanos seguidos: opción, pestaña y ficha.
+             El CSS de abajo depende de ese orden (input + label + article). -->
+        <div class="relative grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-3" role="radiogroup" aria-labelledby="team-hint">
+          <!-- La tarjeta es fija; al cambiar de persona solo cambia su contenido.
+               Va en la fila siguiente a las pestañas: la 3.ª con dos columnas, la 2.ª con cuatro. -->
+          <div class="row-start-3 lg:row-start-2 col-span-full mt-2 bg-bg-card border border-border rounded-xl shadow-sm" aria-hidden="true"></div>
+
+          {t.people.map((person, i) => (
+            <Fragment>
+              <input
+                class="team-input sr-only"
+                type="radio"
+                name="team-member"
+                id={`team-${person.key}`}
+                checked={i === 0}
+              />
+              <label
+                for={`team-${person.key}`}
+                class="team-tab rounded-xl border border-border bg-white/50 p-2 cursor-pointer select-none transition-colors duration-150 hover:bg-white hover:border-border-bright sm:px-4 sm:py-3"
               >
-                {person.photo ? (
-                  <Image src={person.photo} alt={person.name} width={96} height={96} class="w-full h-full object-cover" />
-                ) : (
-                  <span class="text-lg font-mono text-text-muted" aria-hidden="true">
-                    {person.name.split(' ').map(n => n[0]).slice(0, 2).join('')}
+                {isLead(person) && (
+                  <span class="team-tab-lead block mb-1 text-[11px] font-semibold leading-tight text-accent-hover sm:mb-0.5 sm:text-[10px] sm:font-mono sm:font-normal sm:uppercase sm:tracking-wider">
+                    {t.leadLabel}
                   </span>
                 )}
-              </div>
-              <h2 class="text-lg font-bold text-text-primary mb-0.5">{person.name}</h2>
-              <p class="text-sm font-mono text-text-muted mb-3">{person.role ?? content.pendingRole}</p>
-              <p class="text-sm text-text-secondary leading-relaxed mb-3">{person.bio ?? content.pendingBio}</p>
-              {person.link && (
-                <a
-                  href={person.link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 text-sm font-medium text-text-primary hover:text-accent transition-colors underline underline-offset-4"
-                >
-                  {person.link.label}
-                  {person.link.icon === 'linkedin' ? (
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.446-2.136 2.94v5.666H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.114 20.452H3.56V9h3.554v11.452z"/>
-                    </svg>
-                  ) : (
-                    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                      <path d="M2 10L10 2M10 2H5M10 2v5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                  )}
-                </a>
-              )}
-            </div>
+                <span class="team-tab-photo block rounded-full">
+                  <Image
+                    src={photos[person.key]}
+                    alt=""
+                    width={48}
+                    height={48}
+                    densities={[1, 2]}
+                    loading="eager"
+                    class="w-9 h-9 sm:w-12 sm:h-12 rounded-full object-cover border border-border"
+                  />
+                </span>
+                <span class="team-tab-body min-w-0 [overflow-wrap:anywhere]">
+                  <span class="block text-[13px] sm:text-sm font-semibold text-text-primary leading-tight text-balance">{person.name}</span>
+                  <span class="block mt-0.5 text-[11px] sm:text-xs text-text-secondary leading-snug text-balance">{person.focus}</span>
+                </span>
+              </label>
+
+              <article
+                class="team-panel relative row-start-3 lg:row-start-2 col-span-full mt-2 p-7 md:p-9 md:grid-cols-12 gap-8 md:gap-10 items-start"
+                aria-labelledby={`team-${person.key}-name`}
+              >
+                <div class="md:col-span-4 flex md:flex-col items-center md:items-start gap-5">
+                  <Image
+                    src={photos[person.key]}
+                    alt={person.name}
+                    width={160}
+                    height={160}
+                    densities={[1, 2]}
+                    loading="eager"
+                    class="w-24 h-24 md:w-40 md:h-40 rounded-full object-cover border border-border flex-shrink-0"
+                  />
+                  <div>
+                    {isLead(person) && <p class="kicker mb-2">{t.leadLabel}</p>}
+                    <h2 id={`team-${person.key}-name`} class="text-2xl font-bold text-text-primary leading-tight">{person.name}</h2>
+                    <p class="text-base font-medium text-text-primary leading-snug mt-1.5">{person.focus}</p>
+                    {person.title && <p class="text-sm font-mono text-text-secondary mt-1.5">{person.title}</p>}
+                  </div>
+                </div>
+
+                <div class="md:col-span-8">
+                  <div class="flex flex-col gap-4 mb-6">
+                    {person.paragraphs.map((p, n) => (
+                      <p class={n === 0 ? 'text-lg text-text-primary leading-relaxed' : 'text-text-secondary leading-relaxed'}>{p}</p>
+                    ))}
+                  </div>
+                  <dl class="grid sm:grid-cols-2 gap-5 pt-6 border-t border-border mb-6">
+                    <div>
+                      <dt class="field-label mb-1">{t.specialtyLabel}</dt>
+                      <dd class="text-sm text-text-primary leading-snug">{person.specialty}</dd>
+                    </div>
+                    <div>
+                      <dt class="field-label mb-1">{t.sinceLabel}</dt>
+                      <dd class="text-sm text-text-primary tabular-nums">{EXPERIENCE_SINCE[person.key]}</dd>
+                    </div>
+                  </dl>
+                  <a
+                    href={person.link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link-arrow"
+                  >
+                    {person.link.label}<span class="whitespace-nowrap">&nbsp;{person.link.kind === 'linkedin' ? (
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.446-2.136 2.94v5.666H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.114 20.452H3.56V9h3.554v11.452z"/>
+                      </svg>
+                    ) : (
+                      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M2 10L10 2M10 2H5M10 2v5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    )}</span>
+                  </a>
+                </div>
+              </article>
+            </Fragment>
           ))}
         </div>
       </div>
     </section>
-    <CtaBanner lang={lang} />
+
+    <!-- Cómo se incorporan los colaboradores -->
+    <section class="py-14 lg:py-16 bg-bg-secondary border-t border-border">
+      <div class="section-container grid lg:grid-cols-12 gap-4 lg:gap-10 items-start">
+        <h2 class="lg:col-span-5 text-2xl md:text-3xl font-bold tracking-tight text-text-primary text-balance">{t.how.title}</h2>
+        <p class="lg:col-span-7 text-text-secondary text-lg leading-relaxed">{t.how.body}</p>
+      </div>
+    </section>
+
+    <CtaBanner lang={lang} location="team-banner" />
   </main>
   <Footer lang={lang} />
 </Layout>
+
+<style>
+  /* Pestaña: foto a la izquierda, nombre y función a la derecha. El distintivo
+     «Tu interlocutor» va sobre el nombre; en móvil ocupa todo el ancho de la
+     pestaña para no partirse en dos líneas. */
+  .team-tab {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'lead lead' 'photo body';
+    column-gap: 0.5rem;
+    align-items: center;
+    align-content: center;
+  }
+  .team-tab-lead { grid-area: lead; }
+  .team-tab-photo { grid-area: photo; }
+  .team-tab-body { grid-area: body; }
+  /* En los móviles más estrechos no hay sitio para la foto. */
+  @media (max-width: 359px) {
+    .team-tab { column-gap: 0; }
+    .team-tab-photo { display: none; }
+  }
+  @media (min-width: 640px) {
+    .team-tab {
+      grid-template-areas: 'photo lead' 'photo body';
+      column-gap: 0.75rem;
+    }
+  }
+
+  /* Pestaña seleccionada y foco de teclado (el input está oculto a la vista). */
+  .team-input:checked + .team-tab {
+    background-color: #fff;
+    border-color: theme('colors.text.primary');
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+  }
+  .team-input:checked + .team-tab .team-tab-photo {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px theme('colors.accent.DEFAULT');
+  }
+  .team-input:focus-visible + .team-tab {
+    outline: 2px solid theme('colors.accent.DEFAULT');
+    outline-offset: 3px;
+  }
+
+  /* Solo se ve la ficha de la persona elegida. */
+  .team-panel {
+    display: none;
+  }
+  .team-input:checked + .team-tab + .team-panel {
+    display: grid;
+    animation: team-panel-in 0.2s ease-out;
+  }
+
+  /* Desde tableta, las cuatro fichas ocupan la misma celda y la tarjeta mide
+     lo que la más alta: al cambiar de persona no se mueve nada de lo que hay
+     debajo. En móvil cada ficha mide lo suyo, para no dejar huecos. */
+  @media (min-width: 768px) {
+    .team-panel {
+      display: grid;
+      visibility: hidden;
+    }
+    .team-input:checked + .team-tab + .team-panel {
+      visibility: visible;
+    }
+  }
+
+  @keyframes team-panel-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .team-input:checked + .team-tab + .team-panel {
+      animation: none;
+    }
+  }
+
+  /* Impresa, la página muestra las cuatro fichas seguidas. */
+  @media print {
+    .team-panel {
+      display: grid !important;
+      visibility: visible !important;
+      grid-row: auto !important;
+    }
+  }
+</style>

@@ -15,8 +15,17 @@ const content = {
     sub: 'Ilbira Core es el motor interno de observabilidad, coste y trazabilidad que construimos para nuestros propios proyectos. No se vende como producto — esto es una vista previa de cómo funciona por dentro.',
     ctaLabel: 'Quiero más información',
     secondaryLabel: 'Ver cómo funciona',
+    // Origen y periodo de los datos de la demo: son datos de ejemplo, no un cliente
+    // ni un periodo real. Si algún día se muestran datos reales, indicar aquí
+    // de dónde salen y de qué fechas son.
+    demoTag: 'Datos de ejemplo',
+    demoNote: 'La vista de abajo es una demostración con datos de ejemplo: no muestra a un cliente ni un periodo real.',
     sidebarLabels: { dashboard: 'Dashboard', procesos: 'Procesos', trabajadores: 'Agentes', auditoria: 'Auditoría', costes: 'Costes' },
     costToday: 'Coste hoy',
+    // Importes en formato español (coma decimal, símbolo detrás), con espacio
+    // de no separación para que el € no salte de línea.
+    costTodayValue: '3,09\u00a0€',
+    costPerTransaction: '0,021\u00a0€',
     perTransaction: '/ transacción',
     headerTitle: 'Validación de facturas',
     headerSub: '3 agentes activos · actualizado hace 2 min',
@@ -24,9 +33,9 @@ const content = {
     stats: { automation: 'Automatización', processedToday: 'Procesadas hoy', escalated: 'escaladas a humano', avgConfidence: 'Confianza media', vsYesterday: '↑ +3% vs ayer' },
     logTitle: 'Últimas decisiones',
     logRows: [
-      { id: 'F-2851', desc: 'Factura aprobada automáticamente', amount: '€4.230', status: 'success', time: 'hace 2 min' },
-      { id: 'F-2850', desc: 'Factura aprobada automáticamente', amount: '€1.890', status: 'success', time: 'hace 5 min' },
-      { id: 'F-2849', desc: 'Escalada — importe fuera de umbral', amount: '€18.400', status: 'warning', time: 'hace 8 min' },
+      { id: 'F-2851', desc: 'Factura aprobada automáticamente', amount: '4.230\u00a0€', status: 'success', time: 'hace 2 min' },
+      { id: 'F-2850', desc: 'Factura aprobada automáticamente', amount: '1.890\u00a0€', status: 'success', time: 'hace 5 min' },
+      { id: 'F-2849', desc: 'Escalada — importe fuera de umbral', amount: '18.400\u00a0€', status: 'warning', time: 'hace 8 min' },
     ],
   },
   en: {
@@ -36,8 +45,12 @@ const content = {
     sub: "Ilbira Core is the internal observability, cost, and traceability engine we built for our own projects. It isn't sold as a product — this is a preview of how it works under the hood.",
     ctaLabel: 'Request more info',
     secondaryLabel: 'See how it works',
+    demoTag: 'Sample data',
+    demoNote: "The view below is a demo with sample data: it doesn't show a client or a real period.",
     sidebarLabels: { dashboard: 'Dashboard', procesos: 'Processes', trabajadores: 'Agents', auditoria: 'Audit', costes: 'Costs' },
     costToday: 'Cost today',
+    costTodayValue: '€3.09',
+    costPerTransaction: '€0.021',
     perTransaction: '/ transaction',
     headerTitle: 'Invoice validation',
     headerSub: '3 active agents · updated 2 min ago',
@@ -76,7 +89,7 @@ const content = {
     </p>
 
     <!-- CTAs -->
-    <div class="flex flex-wrap items-center justify-center gap-3 mb-16">
+    <div class="flex flex-wrap items-center justify-center gap-3 mb-10">
       <button
         data-cta="core"
         class="btn-primary px-6 py-3 text-base"
@@ -96,6 +109,11 @@ const content = {
         </svg>
       </a>
     </div>
+
+    <!-- Origen de los datos de la demo -->
+    <p class="text-sm text-text-secondary max-w-xl mx-auto mb-6">
+      {content.demoNote}
+    </p>
 
     <!-- Floating product mockup -->
     <div class="relative mx-auto max-w-5xl overflow-x-auto -mx-6 px-6 sm:mx-auto sm:px-0">
@@ -120,7 +138,7 @@ const content = {
               core.ilbirade.com
             </div>
           </div>
-          <div class="w-16"></div>
+          <span class="tag tag-sample">{content.demoTag}</span>
         </div>
 
         <!-- Dashboard UI -->
@@ -153,8 +171,8 @@ const content = {
             <!-- Costs widget -->
             <div class="mt-auto mx-3 p-3 rounded-xl bg-bg-elevated border border-border">
               <p class="text-[10px] text-text-muted uppercase tracking-wider mb-1.5">{content.costToday}</p>
-              <p class="text-lg font-semibold text-text-primary">€3.09</p>
-              <p class="text-[10px] text-text-muted">€0.021 {content.perTransaction}</p>
+              <p class="text-lg font-semibold text-text-primary">{content.costTodayValue}</p>
+              <p class="text-[10px] text-text-muted">{content.costPerTransaction} {content.perTransaction}</p>
             </div>
           </div>
 

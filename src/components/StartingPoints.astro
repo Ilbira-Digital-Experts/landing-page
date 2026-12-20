@@ -1,0 +1,92 @@
+---
+import { type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+// Primera apuesta: equipos con un piloto ya conectado a datos de clientes
+// (revisión de un agente existente). El diagnóstico de viabilidad para quien
+// empieza se mantiene, pero diferenciado. La implementación es opción posterior.
+const content = {
+  es: {
+    label: 'Para quién',
+    heading: 'Dos puntos de partida, dos revisiones distintas.',
+    sub: 'Empezamos por equipos que ya tienen un piloto conectado a datos de clientes. Si todavía no has automatizado nada, el diagnóstico es otro.',
+    outcomeLabel: 'Te llevas',
+    items: [
+      {
+        tag: 'Agente existente',
+        title: 'Ya tienes un piloto conectado a datos de clientes.',
+        body: 'El agente funciona, pero nadie ha dejado por escrito qué puede decidir solo. Antes de darle más autonomía, revisamos qué datos usa, qué acciones debería aprobar una persona y cuánto cuesta cada operación.',
+        outcome: 'Qué corregir antes de ampliar su autonomía.',
+      },
+      {
+        tag: 'Proyecto nuevo',
+        title: 'Todavía no has automatizado el proceso.',
+        body: 'Tienes un proceso candidato y dudas de si compensa. Calculamos el punto de equilibrio entre coste y valor con datos de tu proceso real, no con benchmarks genéricos.',
+        outcome: 'Si conviene automatizar y con qué coste.',
+      },
+    ],
+    footnote: '¿Tienes equipo técnico propio y te falta ejecución? La implementación en paralelo es una opción posterior al diagnóstico.',
+    footnoteLink: 'Ver cómo implementamos',
+  },
+  en: {
+    label: "Who it's for",
+    heading: 'Two starting points, two different reviews.',
+    sub: "We start with teams that already have a pilot connected to customer data. If you haven't automated anything yet, the diagnostic is a different one.",
+    outcomeLabel: 'You leave with',
+    items: [
+      {
+        tag: 'Existing agent',
+        title: 'You already have a pilot connected to customer data.',
+        body: 'The agent works, but nobody has written down what it can decide on its own. Before you give it more autonomy, we review what data it uses, which actions a person should approve, and what each operation costs.',
+        outcome: 'What to fix before expanding its autonomy.',
+      },
+      {
+        tag: 'New project',
+        title: "You haven't automated the process yet.",
+        body: "You have a candidate process and you're not sure it pays off. We calculate the cost/value break-even with data from your actual process, not generic benchmarks.",
+        outcome: 'Whether to automate, and at what cost.',
+      },
+    ],
+    footnote: 'Have your own tech team and need execution? Parallel implementation is an option after the diagnostic.',
+    footnoteLink: 'See how we implement',
+  },
+}[lang];
+---
+
+<section class="py-20 lg:py-28 bg-bg-secondary" id="para-quien" aria-labelledby="para-quien-heading">
+  <div class="section-container">
+    <div class="max-w-2xl mb-12">
+      <p class="section-label">[ {content.label} ]</p>
+      <h2 id="para-quien-heading" class="text-3xl md:text-4xl font-bold tracking-tight text-text-primary mb-4">
+        {content.heading}
+      </h2>
+      <p class="text-text-secondary text-lg leading-relaxed">{content.sub}</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-5">
+      {content.items.map((item, i) => (
+        <article class={`card p-7 flex flex-col gap-4 ${i === 0 ? 'border-border-bright shadow-md' : ''}`}>
+          <span class={`tag self-start ${i === 0 ? 'tag-sample' : ''}`}>{item.tag}</span>
+          <h3 class="text-xl font-semibold text-text-primary leading-snug">{item.title}</h3>
+          <p class="text-sm text-text-secondary leading-relaxed flex-1">{item.body}</p>
+          <div class="pt-4 border-t border-border">
+            <p class="field-label mb-1">{content.outcomeLabel}</p>
+            <p class="text-sm font-medium text-text-primary">{item.outcome}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <p class="mt-8 text-sm text-text-secondary leading-relaxed">
+      {content.footnote}{' '}
+      <a href={`/${lang}/que-hacemos/implementacion-de-agentes`} class="link-arrow">
+        {content.footnoteLink}
+      </a>
+    </p>
+  </div>
+</section>

@@ -1,0 +1,103 @@
+---
+import { type Lang } from '../i18n/ui';
+
+// AgentOps gestionado: opción posterior a una implementación. Antes de ofrecer
+// soporte recurrente se acota por equipo, horario, incidencias y dedicación.
+//
+// PENDIENTE DE DEFINIR por Ilbira: las condiciones concretas (franja horaria,
+// qué es una incidencia, horas incluidas). Aquí solo se describe qué se acota,
+// sin comprometer valores.
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const content = {
+  es: {
+    scopeTitle: 'Qué acotamos antes de empezar',
+    scope: [
+      { k: 'Equipo', v: 'Quién opera el agente y quién es el interlocutor en cada parte.' },
+      { k: 'Horario', v: 'En qué franja se atiende.' },
+      { k: 'Incidencias', v: 'Qué cuenta como incidencia y cómo se escala.' },
+      { k: 'Dedicación', v: 'Cuánto tiempo al mes incluye.' },
+    ],
+    workTitle: 'En qué consiste la operación',
+    work: [
+      'Monitorización de coste y rendimiento',
+      'Ajuste del criterio del agente según nuevos casos',
+      'Informe periódico de automatización y ahorro',
+    ],
+    meta: [
+      { label: 'Cuándo', value: 'Después de una implementación' },
+      { label: 'Para quién', value: 'Equipos con agentes ya en producción' },
+      { label: 'Condiciones', value: 'Se acuerdan caso a caso antes de empezar' },
+    ],
+  },
+  en: {
+    scopeTitle: 'What we define before starting',
+    scope: [
+      { k: 'Team', v: 'Who operates the agent and who the point of contact is on each side.' },
+      { k: 'Hours', v: 'The time window in which requests are handled.' },
+      { k: 'Incidents', v: 'What counts as an incident and how it is escalated.' },
+      { k: 'Time commitment', v: 'How much time per month is included.' },
+    ],
+    workTitle: 'What operating involves',
+    work: [
+      'Cost and performance monitoring',
+      "Tuning the agent's judgment as new cases appear",
+      'Regular automation and savings report',
+    ],
+    meta: [
+      { label: 'When', value: 'After an implementation' },
+      { label: 'For', value: 'Teams with agents already in production' },
+      { label: 'Terms', value: 'Agreed case by case before starting' },
+    ],
+  },
+}[lang];
+---
+
+<section class="pb-20 lg:pb-28">
+  <div class="section-container">
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+
+      <div class="lg:col-span-7">
+        <h2 class="text-xl font-semibold text-text-primary mb-5">{content.scopeTitle}</h2>
+        <dl class="grid sm:grid-cols-2 gap-5">
+          {content.scope.map((item, i) => (
+            <div class="card p-6">
+              <dt class="flex items-center justify-between mb-2">
+                <span class="text-base font-semibold text-text-primary">{item.k}</span>
+                <span class="text-xs font-mono text-text-muted" aria-hidden="true">{`0${i + 1}`}</span>
+              </dt>
+              <dd class="text-sm text-text-secondary leading-relaxed">{item.v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div class="lg:col-span-5">
+        <h2 class="text-xl font-semibold text-text-primary mb-5">{content.workTitle}</h2>
+        <ul class="flex flex-col gap-3 mb-8">
+          {content.work.map((item) => (
+            <li class="flex items-start gap-2.5 text-sm text-text-secondary leading-relaxed">
+              <svg class="w-4 h-4 text-success flex-shrink-0 mt-0.5" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M2.5 7l3.5 3.5 5.5-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              {item}
+            </li>
+          ))}
+        </ul>
+        <dl class="flex flex-col gap-4 pt-6 border-t border-border">
+          {content.meta.map((m) => (
+            <div>
+              <dt class="field-label mb-1">{m.label}</dt>
+              <dd class="text-sm text-text-primary">{m.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+    </div>
+  </div>
+</section>

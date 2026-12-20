@@ -1,0 +1,127 @@
+---
+import { auditHref, type Lang } from '../i18n/ui';
+
+// Las tres decisiones del cliente, por separado: llamada gratuita, diagnóstico
+// de pago con presupuesto cerrado e implementación opcional. Antes de abrir la
+// agenda tiene que entenderse qué es gratis y qué requiere presupuesto.
+//
+// PENDIENTE DE CONFIRMAR por Ilbira: el plazo de 1–2 semanas del diagnóstico y
+// las condiciones de cada paso.
+interface Props {
+  lang: Lang;
+  /** En la portada se muestra el resumen con enlace al detalle. */
+  variant?: 'summary' | 'detail';
+}
+
+const { lang, variant = 'summary' } = Astro.props;
+
+const content = {
+  es: {
+    label: 'Qué se contrata',
+    heading: 'Tres decisiones, por separado.',
+    sub: 'En cada paso sabes qué es gratis, qué tiene presupuesto y qué decides tú.',
+    linkLabel: 'Ver qué incluye cada paso',
+    steps: [
+      {
+        name: 'Llamada de encaje',
+        terms: ['Gratis', '30 min'],
+        body: 'Con Fabián. Identificamos un proceso, la decisión que bloquea al equipo y quién es su responsable. Termina con una conclusión sobre el encaje.',
+        variants: [],
+      },
+      {
+        name: 'Diagnóstico de un proceso',
+        terms: ['De pago', 'Presupuesto cerrado', '1–2 semanas'],
+        body: 'Recibes el presupuesto antes de empezar. Según tu punto de partida, responde a una de estas dos preguntas:',
+        variants: [
+          { k: 'Proyecto nuevo', v: '¿Conviene automatizar, y con qué coste?' },
+          { k: 'Agente existente', v: '¿Qué hay que corregir antes de ampliar su autonomía?' },
+        ],
+      },
+      {
+        name: 'Implementación',
+        terms: ['Opcional', 'Presupuesto independiente'],
+        body: 'Con responsables definidos, ejecución en paralelo a tu proceso actual y entrega documentada. También puedes aplicar el informe con tu propio equipo.',
+        variants: [],
+      },
+    ],
+  },
+  en: {
+    label: "What you're buying",
+    heading: 'Three decisions, kept separate.',
+    sub: "At every step you know what's free, what's paid, and what's your call.",
+    linkLabel: 'See what each step includes',
+    steps: [
+      {
+        name: 'Fit call',
+        terms: ['Free', '30 min'],
+        body: "With Fabián. We identify one process, the decision that's blocking the team, and who owns it. It ends with a clear answer on fit.",
+        variants: [],
+      },
+      {
+        name: 'Diagnostic of one process',
+        terms: ['Paid', 'Fixed price', '1–2 weeks'],
+        body: 'You get the quote before we start. Depending on your starting point, it answers one of two questions:',
+        variants: [
+          { k: 'New project', v: 'Is it worth automating, and at what cost?' },
+          { k: 'Existing agent', v: 'What needs fixing before you expand its autonomy?' },
+        ],
+      },
+      {
+        name: 'Implementation',
+        terms: ['Optional', 'Separate quote'],
+        body: 'With clear owners, execution in parallel with your current process, and a documented handoff. You can also apply the report with your own team.',
+        variants: [],
+      },
+    ],
+  },
+}[lang];
+---
+
+<section class={`py-20 lg:py-28 ${variant === 'summary' ? 'bg-bg-secondary' : 'bg-white'}`} id="que-se-contrata" aria-labelledby="que-se-contrata-heading">
+  <div class="section-container">
+    <div class="max-w-2xl mb-12">
+      <p class="section-label">[ {content.label} ]</p>
+      <h2 id="que-se-contrata-heading" class="text-3xl md:text-4xl font-bold tracking-tight text-text-primary mb-4">
+        {content.heading}
+      </h2>
+      <p class="text-text-secondary text-lg leading-relaxed">{content.sub}</p>
+    </div>
+
+    <ol class="grid lg:grid-cols-3 gap-5">
+      {content.steps.map((step, i) => (
+        <li class="card p-7 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono text-accent-hover">{`0${i + 1}`}</span>
+          </div>
+          <h3 class="text-xl font-semibold text-text-primary leading-snug">{step.name}</h3>
+          <ul class="flex flex-wrap gap-1.5" aria-label={content.label}>
+            {step.terms.map((term, j) => (
+              <li class={`tag ${i === 0 && j === 0 ? 'tag-sample' : ''}`}>{term}</li>
+            ))}
+          </ul>
+          <p class="text-sm text-text-secondary leading-relaxed">{step.body}</p>
+          {step.variants.length > 0 && (
+            <dl class="flex flex-col gap-3 pt-4 border-t border-border">
+              {step.variants.map((v) => (
+                <div>
+                  <dt class="field-label mb-0.5">{v.k}</dt>
+                  <dd class="text-sm font-medium text-text-primary leading-snug">{v.v}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </li>
+      ))}
+    </ol>
+
+    {variant === 'summary' && (
+      <p class="mt-8">
+        <a href={auditHref(lang)} class="link-arrow">
+          {content.linkLabel}<span class="whitespace-nowrap">&nbsp;<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M2.5 6h7M6 2.5L9.5 6 6 9.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg></span>
+        </a>
+      </p>
+    )}
+  </div>
+</section>
