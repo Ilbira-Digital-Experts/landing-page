@@ -1,6 +1,6 @@
 # Ilbira
 
-> Estudio de arquitectura de agentes de IA. Revisa un proceso con el cliente: qué datos usa el agente, qué acciones requieren aprobación y cuánto cuesta cada operación. Entrega un plan de cambios priorizado.
+> Estudio de arquitectura de agentes de IA. Parte de una idea: el dato más seguro es el que no se ve. Ofrece IA segura, en la que el cliente tiene el control y la transparencia de todo lo que ocurre.
 
 Ilbira es un estudio de consultoría de implementación especializado en agentes de IA. Mientras la mayoría de agent builders y agencias de automatización venden cajas negras, Ilbira vende observabilidad, control de coste y criterio técnico verificable desde el primer día. El fundador es Fabián Almenara, responsable de gobernanza y seguridad de la IA, coordinación y relación con el cliente en todos los proyectos.
 
