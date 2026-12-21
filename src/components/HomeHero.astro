@@ -10,24 +10,31 @@ interface Props {
 const { lang } = Astro.props;
 const t = useUI(lang);
 
-// Promesa de portada: a quién se dirige (audience), qué recibe (sub) y cuánto
-// dura la primera conversación (botón + nota). Ambos idiomas, la misma oferta.
+// Promesa de portada: a quién se dirige (audience), qué le ofrecemos (sub) y
+// cuánto dura la primera conversación (botón + nota). Ambos idiomas, la misma
+// oferta.
+//
+// En `sub`, las palabras clave van entre dobles asteriscos (**así**) y salen
+// resaltadas: más peso y el color del texto principal.
 const content = {
   es: {
     audience: 'Para equipos con un piloto de IA conectado a datos de clientes',
     headlineLead: '¿Qué puede decidir tu agente de IA',
     headlineAccent: 'sin pedir permiso?',
-    sub: 'Revisamos un proceso contigo. Identificamos qué datos usa el agente, qué acciones requieren aprobación y cuánto cuesta cada operación. Te entregamos un plan de cambios priorizado.',
+    sub: 'El **dato** más seguro es el que **no se ve**. Te ofrecemos **IA segura**, en la que tienes el **control** y la **transparencia** de todo lo que ocurre.',
     recordCaption: 'Lo que deberías poder reconstruir de cada decisión:',
   },
   en: {
     audience: 'For teams with an AI pilot connected to customer data',
     headlineLead: 'What can your AI agent decide',
     headlineAccent: 'without asking permission?',
-    sub: 'We review one process with you. We identify what data the agent uses, which actions require approval, and what each operation costs. You get a prioritized change plan.',
+    sub: 'The safest **data** is the data **no one sees**. We offer you **secure AI**, where you have **control** and **transparency** over everything that happens.',
     recordCaption: 'What you should be able to reconstruct for every decision:',
   },
 }[lang];
+
+// Trozos alternos del párrafo: los de posición impar son las palabras clave.
+const subParts = content.sub.split(/\*\*(.+?)\*\*/);
 ---
 
 <section class="relative hero-gradient overflow-hidden pt-10 pb-16 md:pt-16 lg:pt-20 lg:pb-24" id="hero">
@@ -46,7 +53,7 @@ const content = {
         </h1>
 
         <p class="text-base sm:text-lg md:text-xl text-text-secondary leading-relaxed mb-8 max-w-xl">
-          {content.sub}
+          {subParts.map((part, i) => (i % 2 === 1 ? <strong class="font-semibold text-text-primary whitespace-nowrap">{part}</strong> : part))}
         </p>
 
         <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
